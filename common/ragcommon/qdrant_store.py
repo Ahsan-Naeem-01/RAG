@@ -1,0 +1,79 @@
+"""Qdrant helpers: collection bootstrap (sharding + replication) and node failover."""
+from __future__ import annotations
+
+import itertools
+import logging
+import threading
+
+from qdrant_client import QdrantClient, models
+
+log = logging.getLogger(__name__)
+
+
+class QdrantPool:
+    """Round-robins across cluster nodes; on failure tries the next node (node-failure tolerance)."""
+
+    def __init__(self, urls: tuple[str, ...], timeout: int = 10):
+        self.clients = [QdrantClient(url=u, timeout=timeout, prefer_grpc=False) for u in urls]
+        self.urls = urls
+        self._rr = itertools.cycle(range(len(self.clients)))
+        self._lock = threading.Lock()
+
+    def call(self, fn_name: str, *args, **kwargs):
+        with self._lock:
+            start = next(self._rr)
+        last_exc: Exception | None = None
+        for k in range(len(self.clients)):
+            idx = (start + k) % len(self.clients)
+            try:
+                return getattr(self.clients[idx], fn_name)(*args, **kwargs)
+            except Exception as exc:  # connection refused, timeout, 5xx from dead node
+                last_exc = exc
+                log.warning("qdrant node failed, trying next", extra={"node": self.urls[idx], "op": fn_name,
+                                                                       "error": str(exc)[:200]})
+        assert last_exc is not None
+        raise last_exc
+
+    def ensure_collection(self, name: str, dim: int, shards: int, replicas: int) -> None:
+        if self.call("collection_exists", name):
+            return
+        try:
+            self.call(
+                "create_collection",
+                collection_name=name,
+                vectors_config=models.VectorParams(size=dim, distance=models.Distance.COSINE, on_disk=False),
+                shard_number=shards,
+                replication_factor=replicas,
+                write_consistency_factor=1,
+                on_disk_payload=True,
+            )
+            for field, schema in (("doc_id", models.PayloadSchemaType.KEYWORD),
+                                  ("policy_type", models.PayloadSchemaType.KEYWORD),
+                                  ("file", models.PayloadSchemaType.KEYWORD)):
+                self.call("create_payload_index", collection_name=name, field_name=field, field_schema=schema)
+            log.info("collection created", extra={"collection": name, "shards": shards, "replicas": replicas})
+        except Exception as exc:
+            if "already exists" in str(exc).lower():
+                return
+            raise
+
+    def doc_exists(self, collection: str, doc_id: str) -> bool:
+        if not self.call("collection_exists", collection):
+            return False
+        res = self.call(
+            "count",
+            collection_name=collection,
+            count_filter=models.Filter(must=[models.FieldCondition(key="doc_id", match=models.MatchValue(value=doc_id))]),
+            exact=True,
+        )
+        return res.count > 0
+
+    def delete_doc(self, collection: str, doc_id: str) -> None:
+        self.call(
+            "delete",
+            collection_name=collection,
+            points_selector=models.FilterSelector(
+                filter=models.Filter(must=[models.FieldCondition(key="doc_id", match=models.MatchValue(value=doc_id))])
+            ),
+            wait=True,
+        )
