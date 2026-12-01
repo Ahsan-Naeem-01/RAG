@@ -1,0 +1,32 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 10s
+
+rule_files: [/etc/prometheus/alerts.yml]
+
+alerting:
+  alertmanagers:
+    - static_configs: [{ targets: ["alertmanager:9093"] }]
+
+# dns_sd (type A) returns one target per replica, so scaled services are scraped individually.
+scrape_configs:
+  - job_name: query-api
+    dns_sd_configs: [{ names: [query-api], type: A, port: 8000, refresh_interval: 10s }]
+  - job_name: retrieval
+    dns_sd_configs: [{ names: [retrieval], type: A, port: 8000, refresh_interval: 10s }]
+  - job_name: embedding
+    dns_sd_configs: [{ names: [embedding], type: A, port: 8000, refresh_interval: 10s }]
+  - job_name: generation
+    dns_sd_configs: [{ names: [generation], type: A, port: 8000, refresh_interval: 10s }]
+  - job_name: ingestion-api
+    dns_sd_configs: [{ names: [ingestion-api], type: A, port: 8000, refresh_interval: 10s }]
+  - job_name: ingestion-worker
+    dns_sd_configs: [{ names: [ingestion-worker], type: A, port: 9100, refresh_interval: 10s }]
+  - job_name: qdrant
+    static_configs: [{ targets: ["qdrant-1:6333", "qdrant-2:6333", "qdrant-3:6333"] }]
+  - job_name: cadvisor
+    static_configs: [{ targets: ["cadvisor:8080"] }]
+  - job_name: redis
+    static_configs: [{ targets: ["redis-exporter:9121"] }]
+  - job_name: prometheus
+    static_configs: [{ targets: ["localhost:9090"] }]

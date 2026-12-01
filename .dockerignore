@@ -1,0 +1,12 @@
+.git
+.env
+.venv
+venv
+**/__pycache__
+**/*.pyc
+eval/results
+loadtest/results
+faults/results
+docs
+*.pdf
+!data/raw/*.pdf
