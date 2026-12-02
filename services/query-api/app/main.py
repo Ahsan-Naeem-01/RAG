@@ -19,8 +19,9 @@ from pydantic import BaseModel, Field
 from ragcommon.config import get_settings
 from ragcommon.http import ServiceError, post_json
 from ragcommon.logging_setup import request_id_var, setup_logging
-from ragcommon.metrics import ABSTENTIONS, CACHE, REQUEST_LATENCY, REQUESTS, instrument_app
+from ragcommon.metrics import ABSTENTIONS, CACHE, POLICY_ROUTING, REQUEST_LATENCY, REQUESTS, instrument_app
 from ragcommon.prompting import ABSTAIN_MESSAGE, should_abstain_on_retrieval
+from ragcommon.routing import detect_policy_type
 
 S = get_settings()
 log = setup_logging("query-api", S.log_level)
@@ -44,6 +45,7 @@ class QueryRequest(BaseModel):
     rerank: bool | None = None
     use_cache: bool = True
     include_contexts: bool = Field(default=False, description="Return retrieved chunk texts (used by evaluation)")
+    policy_filter: bool | None = Field(default=None, description="Override POLICY_FILTER (experiments)")
 
 
 class Citation(BaseModel):
@@ -68,12 +70,18 @@ class QueryResponse(BaseModel):
     usage: dict = {}
     cost_usd: float = 0.0
     cached: bool = False
+    policy_filter: str | None = Field(default=None, description="Policy the search was restricted to, if any")
     replica: str
+
+
+def _filter_enabled(req: QueryRequest) -> bool:
+    return S.policy_filter if req.policy_filter is None else req.policy_filter
 
 
 def _cache_key(req: QueryRequest) -> str:
     norm = " ".join(req.question.lower().split())
-    cfg = f"{req.collection or S.collection_name()}|{req.top_k or S.top_k}|{S.rerank if req.rerank is None else req.rerank}"
+    cfg = (f"{req.collection or S.collection_name()}|{req.top_k or S.top_k}|"
+           f"{S.rerank if req.rerank is None else req.rerank}|pf={_filter_enabled(req)}")
     return "rag:q:" + hashlib.sha256(f"{cfg}|{norm}".encode()).hexdigest()
 
 
@@ -113,9 +121,22 @@ async def _answer(req: QueryRequest) -> QueryResponse:
                        timings_ms={"total_ms": round((time.perf_counter() - t0) * 1000, 1)})
             return QueryResponse(**hit)
 
-    ret = await post_json(client, f"{S.retrieval_url}/retrieve",
-                          {"query": req.question, "top_k": req.top_k, "collection": req.collection, "rerank": req.rerank},
-                          service="retrieval", retries=S.http_retries, timeout=S.http_timeout_s)
+    async def retrieve(policy_type: str | None) -> dict:
+        return await post_json(client, f"{S.retrieval_url}/retrieve",
+                               {"query": req.question, "top_k": req.top_k, "collection": req.collection,
+                                "rerank": req.rerank, "policy_type": policy_type},
+                               service="retrieval", retries=S.http_retries, timeout=S.http_timeout_s)
+
+    policy = detect_policy_type(req.question) if _filter_enabled(req) else None
+    ret = await retrieve(policy)
+    if policy and should_abstain_on_retrieval([c["score"] for c in ret["chunks"]], S.abstain_threshold)[0]:
+        # nothing relevant inside the named policy: search everything rather than abstain on a routing guess
+        log.info("policy filter dropped", extra={"policy_type": policy, "top_score": ret.get("top_score")})
+        POLICY_ROUTING.labels("fallback").inc()
+        policy = None
+        ret = await retrieve(None)
+    else:
+        POLICY_ROUTING.labels(policy or "none").inc()
     timings.update(ret.get("timings_ms", {}))
     chunks = ret["chunks"]
     citations_all = [
@@ -132,7 +153,8 @@ async def _answer(req: QueryRequest) -> QueryResponse:
         timings["total_ms"] = round((time.perf_counter() - t0) * 1000, 1)
         log.info("abstained before generation", extra={"reason": reason, "top_score": ret.get("top_score")})
         return QueryResponse(request_id=rid, answer=ABSTAIN_MESSAGE, abstained=True, abstain_reason=reason,
-                             citations=[], contexts=contexts, timings_ms=timings, replica=socket.gethostname())
+                             citations=[], contexts=contexts, timings_ms=timings, policy_filter=policy,
+                             replica=socket.gethostname())
 
     gen = await post_json(client, f"{S.generation_url}/generate", {"question": req.question, "contexts": chunks},
                           service="generation", retries=1, timeout=GEN_TIMEOUT_S)  # generation retries internally
@@ -149,8 +171,9 @@ async def _answer(req: QueryRequest) -> QueryResponse:
     timings["total_ms"] = round((time.perf_counter() - t0) * 1000, 1)
     resp = QueryResponse(request_id=rid, answer=answer, abstained=reason is not None, abstain_reason=reason,
                          citations=citations, contexts=contexts, timings_ms=timings, usage=gen["usage"],
-                         cost_usd=gen["cost_usd"], replica=socket.gethostname())
+                         cost_usd=gen["cost_usd"], policy_filter=policy, replica=socket.gethostname())
     log.info("answered", extra={"abstained": resp.abstained, "doc_ids": sorted({c.doc_id[:12] for c in citations}),
+                                "policy_filter": policy,
                                 "total_ms": timings["total_ms"], "llm_ms": timings.get("llm_ms")})
     if req.use_cache:
         await _cache_set(key, resp.model_dump(exclude={"request_id", "timings_ms", "replica", "cached", "contexts"}))

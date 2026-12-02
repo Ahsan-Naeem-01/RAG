@@ -163,3 +163,44 @@ def test_prose_decline_is_abstention(answer):
 @pytest.mark.parametrize("answer", REAL_ANSWERS)
 def test_partial_or_caveated_answer_is_not_abstention(answer):
     assert not is_abstention(answer)
+
+
+# ---------------------------------------------------------------- policy routing
+from ragcommon.parsing import POLICY_TYPES  # noqa: E402
+from ragcommon.routing import detect_policy_type, mentioned_policies  # noqa: E402
+
+
+@pytest.mark.parametrize("question,expected", [
+    ("Does motor insurance cover damage caused by flooding?", "motor"),
+    ("What depreciation rate applies to replacement parts for a car that is 13 to 24 months old?", "motor"),
+    ("What are the major exclusions under the home insurance policy?", "home"),
+    ("When is compensation payable under the personal accident (Muhafiz) policy?", "personal_accident"),
+    ("What is the maximum sum insured under Muhafiz?", "personal_accident"),
+    ("What is the maximum insured age under the domestic air travel policy?", "travel_domestic"),
+    ("Does international travel insurance cover medical emergencies?", "travel_international"),
+    ("If I lose my credit card abroad, how much can be advanced?", "travel_international"),
+])
+def test_single_policy_is_detected(question, expected):
+    assert detect_policy_type(question) == expected
+
+
+@pytest.mark.parametrize("question", [
+    # several policies: filtering would drop half the answer
+    "Are injuries from dangerous sports covered under the personal accident and travel policies?",
+    "How do the motor and home policies treat earthquake damage?",
+    "How do the domestic and international travel policies handle lost checked-in baggage?",
+    "Is my car covered if I drive abroad?",
+    # bare "travel" could be either travel policy
+    "Does travel insurance cover damage to a spacecraft?",
+    # no policy named
+    "Under what circumstances can an insurance claim be rejected?",
+    "What is the current price of Bitcoin?",
+])
+def test_no_filter_when_zero_or_several_policies(question):
+    assert detect_policy_type(question) is None
+
+
+def test_detected_types_exist_in_the_index():
+    indexed = set(POLICY_TYPES.values())
+    for q in ("motor", "home", "personal accident", "domestic", "international"):
+        assert mentioned_policies(q) <= indexed
