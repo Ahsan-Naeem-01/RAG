@@ -1,0 +1,261 @@
+# Scalable Insurance RAG — full stack.
+#   docker compose up --build -d                       # everything (app + monitoring)
+#   docker compose up -d --scale query-api=4 --scale embedding=4   # horizontal scaling
+#   docker compose --profile tools run --rm ingestion-cli --chunk-size 256 --overlap 0.1
+name: insurance-rag
+
+include:
+  - monitoring/docker-compose.monitoring.yml   # independently deployable monitoring stack
+
+x-env-file: &env_file
+  env_file:
+    - path: .env
+      required: false
+
+x-common-env: &common_env
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  EMBED_MODEL: ${EMBED_MODEL:-BAAI/bge-small-en-v1.5}
+  CHUNK_SIZE: ${CHUNK_SIZE:-512}
+  CHUNK_OVERLAP: ${CHUNK_OVERLAP:-0.10}
+  TOP_K: ${TOP_K:-5}
+  RERANK: ${RERANK:-false}
+  ABSTAIN_THRESHOLD: ${ABSTAIN_THRESHOLD:-0.60}
+  QDRANT_URLS: http://qdrant-1:6333,http://qdrant-2:6333,http://qdrant-3:6333
+  QDRANT_SHARDS: ${QDRANT_SHARDS:-3}
+  QDRANT_REPLICAS: ${QDRANT_REPLICAS:-2}
+  EMBEDDING_URL: http://embedding:8000
+  RETRIEVAL_URL: http://retrieval:8000
+  GENERATION_URL: http://generation:8000
+  REDIS_URL: redis://redis:6379/0
+  HTTP_TIMEOUT_S: ${HTTP_TIMEOUT_S:-30}
+  HTTP_RETRIES: ${HTTP_RETRIES:-3}
+
+x-qdrant: &qdrant
+  image: qdrant/qdrant:v1.12.5
+  restart: unless-stopped
+  environment:
+    QDRANT__CLUSTER__ENABLED: "true"
+    QDRANT__CLUSTER__CONSENSUS__TICK_PERIOD_MS: "100"
+    QDRANT__LOG_LEVEL: INFO
+  healthcheck:
+    test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+    interval: 10s
+    timeout: 3s
+    retries: 5
+    start_period: 10s
+  deploy:
+    resources:
+      limits: { cpus: "1.0", memory: 1g }
+  networks: [rag]
+
+services:
+  # ------------------------------------------------------------------ data layer
+  qdrant-1:
+    <<: *qdrant
+    hostname: qdrant-1
+    command: ./qdrant --uri http://qdrant-1:6335
+    ports: ["6333:6333"]          # Qdrant dashboard: http://localhost:6333/dashboard
+    volumes: [qdrant1_data:/qdrant/storage]
+
+  qdrant-2:
+    <<: *qdrant
+    hostname: qdrant-2
+    command: bash -c "sleep 5 && ./qdrant --bootstrap http://qdrant-1:6335 --uri http://qdrant-2:6335"
+    volumes: [qdrant2_data:/qdrant/storage]
+    depends_on: [qdrant-1]
+
+  qdrant-3:
+    <<: *qdrant
+    hostname: qdrant-3
+    command: bash -c "sleep 7 && ./qdrant --bootstrap http://qdrant-1:6335 --uri http://qdrant-3:6335"
+    volumes: [qdrant3_data:/qdrant/storage]
+    depends_on: [qdrant-1]
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [rag]
+
+  # ------------------------------------------------------------------ online pipeline
+  embedding:
+    build: { context: ., dockerfile: services/embedding/Dockerfile }
+    image: insurance-rag/embedding:latest
+    <<: *env_file
+    environment:
+      <<: *common_env
+      SERVICE_NAME: embedding
+      EMBED_THREADS: ${EMBED_THREADS:-2}
+    restart: unless-stopped
+    deploy:
+      replicas: ${EMBEDDING_REPLICAS:-2}
+      resources:
+        limits: { cpus: "1.0", memory: 1g }
+    networks: [rag]
+
+  retrieval:
+    build: { context: ., dockerfile: services/retrieval/Dockerfile }
+    image: insurance-rag/retrieval:latest
+    <<: *env_file
+    environment:
+      <<: *common_env
+      SERVICE_NAME: retrieval
+    restart: unless-stopped
+    depends_on:
+      qdrant-1: { condition: service_healthy }
+      embedding: { condition: service_healthy }
+    deploy:
+      replicas: ${RETRIEVAL_REPLICAS:-2}
+      resources:
+        limits: { cpus: "1.0", memory: 1g }
+    networks: [rag]
+
+  generation:
+    build: { context: ., dockerfile: services/generation/Dockerfile }
+    image: insurance-rag/generation:latest
+    <<: *env_file
+    environment:
+      <<: *common_env
+      SERVICE_NAME: generation
+      LLM_PROVIDER: ${LLM_PROVIDER:-groq}
+      LLM_MODEL: ${LLM_MODEL:-llama-3.1-8b-instant}
+      MOCK_LLM_URL: http://mock-llm:8000/v1
+    restart: unless-stopped
+    deploy:
+      replicas: ${GENERATION_REPLICAS:-2}
+      resources:
+        limits: { cpus: "0.5", memory: 256m }
+    networks: [rag]
+
+  query-api:
+    build: { context: ., dockerfile: services/query-api/Dockerfile }
+    image: insurance-rag/query-api:latest
+    <<: *env_file
+    environment:
+      <<: *common_env
+      SERVICE_NAME: query-api
+      CACHE_ENABLED: ${CACHE_ENABLED:-true}
+      MAX_CONCURRENCY: ${MAX_CONCURRENCY:-32}
+      QUEUE_TIMEOUT_S: ${QUEUE_TIMEOUT_S:-10}
+    restart: unless-stopped
+    depends_on:
+      retrieval: { condition: service_healthy }
+      generation: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    deploy:
+      replicas: ${QUERY_API_REPLICAS:-2}
+      resources:
+        limits: { cpus: "0.5", memory: 256m }
+    networks: [rag]
+
+  mock-llm:
+    build: { context: ., dockerfile: services/mock-llm/Dockerfile }
+    image: insurance-rag/mock-llm:latest
+    environment:
+      MOCK_LATENCY_MS: ${MOCK_LATENCY_MS:-800}
+      MOCK_FAILURE_RATE: ${MOCK_FAILURE_RATE:-0}
+    restart: unless-stopped
+    networks: [rag]
+
+  gateway:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["8080:8080"]
+    volumes: [./gateway/nginx.conf:/etc/nginx/nginx.conf:ro]
+    depends_on:
+      query-api: { condition: service_healthy }
+      ingestion-api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/nginx-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks: [rag]
+
+  # ------------------------------------------------------------------ offline pipeline
+  ingestion-api:
+    build: { context: ., dockerfile: services/ingestion/Dockerfile }
+    image: insurance-rag/ingestion:latest
+    <<: *env_file
+    environment:
+      <<: *common_env
+      SERVICE_NAME: ingestion-api
+    volumes: [uploads:/uploads]
+    restart: unless-stopped
+    depends_on:
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks: [rag]
+
+  ingestion-worker:
+    image: insurance-rag/ingestion:latest
+    <<: *env_file
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *common_env
+      SERVICE_NAME: ingestion-worker
+      OCR_CACHE_DIR: /cache/extracted
+    volumes: [uploads:/uploads, ocr_cache:/cache]
+    restart: unless-stopped
+    depends_on:
+      ingestion-api: { condition: service_started }   # ensures the shared image is built first
+      redis: { condition: service_healthy }
+      embedding: { condition: service_healthy }
+      qdrant-1: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "find /tmp/healthy -mmin -1 | grep -q healthy"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+    deploy:
+      replicas: ${INGESTION_WORKERS:-2}
+      resources:
+        limits: { cpus: "1.0", memory: 1536m }
+    networks: [rag]
+
+  ingestion-cli:
+    image: insurance-rag/ingestion:latest
+    profiles: [tools]
+    <<: *env_file
+    entrypoint: ["python", "-m", "app.cli"]
+    environment:
+      <<: *common_env
+      OCR_CACHE_DIR: /cache/extracted
+    volumes: [ocr_cache:/cache]
+    networks: [rag]
+
+  # ------------------------------------------------------------------ evaluation (on demand)
+  evaluator:
+    build: { context: ., dockerfile: eval/Dockerfile }
+    image: insurance-rag/evaluator:latest
+    profiles: [tools]
+    <<: *env_file
+    environment:
+      RAG_API_URL: http://gateway:8080
+      EVAL_CONCURRENCY: ${EVAL_CONCURRENCY:-4}
+    volumes:
+      - ./eval:/eval            # questions in, results out (small files: bind mount is fine)
+    networks: [rag]
+
+volumes:
+  qdrant1_data:
+  qdrant2_data:
+  qdrant3_data:
+  redis_data:
+  uploads:
+  ocr_cache:
+
+networks:
+  rag:
+    name: rag-net

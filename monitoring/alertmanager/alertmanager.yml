@@ -1,0 +1,11 @@
+route:
+  receiver: default
+  group_by: [alertname, job]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+
+receivers:
+  # Alerts are visible in Alertmanager (http://localhost:9093) and Grafana.
+  # To get notifications, add e.g. a Slack/Discord webhook here (keep the URL in a secret, not in git).
+  - name: default

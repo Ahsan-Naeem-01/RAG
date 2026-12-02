@@ -1,0 +1,51 @@
+{
+  "source": "https://ublinsurers.com/media/policy-wordings",
+  "snapshot_date": "2026-12-01",
+  "documents": [
+    {
+      "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+      "doc_id": "ae80d89e9b74db65e7a071025f62f9300f9fcad3274ed324b424840af0f52413",
+      "policy_type": "travel_domestic",
+      "pages": 19,
+      "ocr_pages": 0,
+      "bytes": 5802541,
+      "chars": 30104
+    },
+    {
+      "file": "Home-Insurance-Policy-Wording.pdf",
+      "doc_id": "8d2a051fcdd9761e7e63652d6b16740b026e6217d477a2b9cc94dfac2b6375f3",
+      "policy_type": "home",
+      "pages": 14,
+      "ocr_pages": 14,
+      "bytes": 2401417,
+      "chars": 32586
+    },
+    {
+      "file": "Motor-Insurance-Policy-Wording.pdf",
+      "doc_id": "3b9719692ad6295ce6b69f67fcb2b63057975bb354e5508c28015323e751f660",
+      "policy_type": "motor",
+      "pages": 3,
+      "ocr_pages": 3,
+      "bytes": 1072513,
+      "chars": 16356
+    },
+    {
+      "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+      "doc_id": "3f9e8ee930dad928b48894b258f801da8a1fd67f9fdee281f2749f1b0d77d54d",
+      "policy_type": "personal_accident",
+      "pages": 3,
+      "ocr_pages": 3,
+      "bytes": 546289,
+      "chars": 8425
+    },
+    {
+      "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+      "doc_id": "cdc020b0c31acdd9fee680f6cd986eac1fb958dc4a6dcedf0549f0f70a7a0880",
+      "policy_type": "travel_international",
+      "pages": 23,
+      "ocr_pages": 0,
+      "bytes": 860993,
+      "chars": 54673
+    }
+  ]
+}
