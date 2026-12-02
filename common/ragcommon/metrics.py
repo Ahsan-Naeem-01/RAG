@@ -22,6 +22,8 @@ STAGE_ERRORS = Counter("rag_stage_errors_total", "Per-stage errors", ["stage", "
 RETRIEVED_CHUNKS = Histogram("rag_retrieved_chunks", "Chunks returned", buckets=(0, 1, 2, 3, 5, 8, 10, 20))
 TOP_SCORE = Histogram("rag_retrieval_top_score", "Top similarity score", buckets=[i / 20 for i in range(21)])
 ABSTENTIONS = Counter("rag_abstentions_total", "Abstentions", ["reason"])
+# policy routing: <policy_type> = filter applied | none = no single policy named | fallback = filter dropped
+POLICY_ROUTING = Counter("rag_policy_routing_total", "Policy filter decisions", ["decision"])
 CACHE = Counter("rag_cache_total", "Cache lookups", ["result"])  # hit|miss|error
 LLM_TOKENS = Counter("rag_llm_tokens_total", "LLM tokens", ["type", "model"])  # prompt|completion
 LLM_COST = Counter("rag_llm_cost_usd_total", "Estimated LLM cost (USD)", ["model"])

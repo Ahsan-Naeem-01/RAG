@@ -13,7 +13,8 @@ Request
   "rerank": false,         // optional, default RERANK
   "collection": null,      // optional, e.g. "policies_c256_o10" (experiments)
   "use_cache": true,       // optional
-  "include_contexts": false
+  "include_contexts": false,
+  "policy_filter": null    // optional, default POLICY_FILTER (true): restrict search to a single named policy
 }
 ```
 Response `200`
@@ -30,6 +31,7 @@ Response `200`
   "timings_ms": {"embed_ms": 14.2, "retrieve_ms": 9.8, "llm_ms": 812.0, "total_ms": 861.5},
   "usage": {"prompt_tokens": 1830, "completion_tokens": 142},
   "cost_usd": 0.000103,
+  "policy_filter": "home",  // policy the search was restricted to, or null
   "cached": false,
   "replica": "insurance-rag-query-api-2"
 }
