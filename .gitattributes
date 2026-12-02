@@ -1,0 +1,5 @@
+# Keep LF everywhere: files are mounted into / built for Linux containers.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.pdf binary
+*.png binary

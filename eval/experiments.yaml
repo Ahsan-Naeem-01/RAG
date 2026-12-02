@@ -1,0 +1,12 @@
+# One-factor-at-a-time around the baseline (c512, 10% overlap, top-k 5, no rerank).
+# Parameters investigated: chunk size, overlap, top-k, reranking (>= 3 required).
+# Collections are built by: scripts/build_collections.(ps1|sh)
+configs:
+  baseline:      { collection: policies_c512_o10,  top_k: 5,  rerank: false }
+  chunk256:      { collection: policies_c256_o10,  top_k: 5,  rerank: false }
+  chunk1024:     { collection: policies_c1024_o10, top_k: 5,  rerank: false }
+  overlap0:      { collection: policies_c512_o0,   top_k: 5,  rerank: false }
+  overlap20:     { collection: policies_c512_o20,  top_k: 5,  rerank: false }
+  topk3:         { collection: policies_c512_o10,  top_k: 3,  rerank: false }
+  topk10:        { collection: policies_c512_o10,  top_k: 10, rerank: false }
+  rerank:        { collection: policies_c512_o10,  top_k: 5,  rerank: true }

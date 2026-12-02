@@ -1,0 +1,14 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+python-multipart==0.0.20
+qdrant-client==1.12.2
+prometheus-client==0.21.1
+httpx==0.28.1
+tenacity==9.0.0
+redis==5.2.1
+pymupdf==1.25.1
+rapidocr-onnxruntime==1.4.4
+wordninja==2.0.0
+tokenizers==0.21.0
+huggingface-hub==0.27.0
