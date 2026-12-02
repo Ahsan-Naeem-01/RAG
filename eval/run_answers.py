@@ -3,7 +3,7 @@
   python eval/run_answers.py                  # all questions
   python eval/run_answers.py --ids SF01,UA03  # a subset
 
-Sequential and paced to stay under the provider's tokens-per-minute limit. Writes
+Sequential; --tpm paces it under a provider's tokens-per-minute limit. Writes
 eval/results/answers_<timestamp>.jsonl and prints an abstention/citation summary.
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ def ask(client: httpx.Client, q: str, retries: int = 5) -> tuple[int, dict]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ids", default="")
-    ap.add_argument("--tpm", type=int, default=7000, help="tokens/minute budget to pace against")
+    ap.add_argument("--tpm", type=int, default=0, help="tokens/minute to pace against (0 = none; ~7000 for Groq free tier)")
     args = ap.parse_args()
     qs = [json.loads(line) for line in open(HERE / "questions.jsonl", encoding="utf-8")]
     if args.ids:
@@ -68,7 +68,7 @@ def main() -> None:
             print(f"{n:>2}/{len(qs)} {q['id']:<5} http={status} abstained={row['abstained']} "
                   f"reason={row['abstain_reason']} tokens={sum(usage.values()) if usage else 0}", flush=True)
             tokens = sum(usage.values()) if usage else 0
-            pause = tokens / args.tpm * 60 - (time.time() - t0)
+            pause = tokens / args.tpm * 60 - (time.time() - t0) if args.tpm else 0
             if pause > 0:
                 time.sleep(pause)
 

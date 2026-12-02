@@ -67,7 +67,7 @@ class Traffic(threading.Thread):
 
 
 def set_mock(on: bool, **admin) -> None:
-    env = {"LLM_PROVIDER": "mock" if on else os.getenv("LLM_PROVIDER", "groq")}
+    env = {"LLM_PROVIDER": "mock"} if on else {}  # real provider: let compose read it from .env
     sh("docker", "compose", "up", "-d", "--wait", "generation", env=env)
     if admin:
         sh("docker", "compose", "exec", "-T", "mock-llm", "curl", "-s", "-X", "POST", "localhost:8000/admin",

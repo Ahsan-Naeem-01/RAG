@@ -32,7 +32,7 @@ def sh(cmd: list[str], env: dict | None = None, check=True) -> str:
 
 
 def scale(replicas: int, mode: str) -> None:
-    env = {"LLM_PROVIDER": "mock" if mode == "mock" else os.getenv("LLM_PROVIDER", "groq")}
+    env = {"LLM_PROVIDER": "mock"} if mode == "mock" else {}  # real provider: let compose read it from .env
     args = ["docker", "compose", "up", "-d", "--wait"]
     for s in SCALED:
         args += ["--scale", f"{s}={replicas}"]

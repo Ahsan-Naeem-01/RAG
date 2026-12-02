@@ -21,7 +21,9 @@
   - Run 1 (`eval/results/answers_20261202_054543.jsonl`, old prompt): UA 6/6 and IR 6/6 abstain; all answered questions cite the expected doc; 8 answerable falsely abstained. $0.024.
   - Prompt: partial answers allowed (rule 3), no stretching a clause to unnamed cases (rule 1). On the 14 hard questions: UA 6/6 abstain, XD05/XD09 now answered; XD08 flips between runs.
   - Remaining false abstentions are retrieval misses (SF05, SF07 at rank 7; SF14; EX01 gets Air Travel chunks). Rerank: top-5 hit 42→43/44 but ~11 s/query on 1 CPU → keep `RERANK=false`; let the experiment grid test TOP_K=8 and rerank.
-  - [ ] **Next:** full 56-question baseline with the final prompt (was started and stopped): `python eval/run_answers.py`
+- [x] Switched LLM to OpenAI (2026-12-03, Groq rate limits): `gpt-5-nano` ($0.05/$0.40 per 1M, `LLM_REASONING_EFFORT=minimal`, `LLM_TEMPERATURE=` empty because gpt-5* rejects temperature 0), judge `gpt-4.1-mini` (non-reasoning: Ragas sets temperature per call). Generation sends `max_completion_tokens` for OpenAI. `run_faults.py`/`run_matrix.py` no longer force `groq` when restoring the provider. Test query: correct cited answer, 2.4K tokens, $0.00015, LLM ~2 s.
+  - Port 8080 on this machine is taken by another program (`remotegallery.exe`), so the gateway container can't publish it.
+  - [ ] **Next:** full 56-question baseline with gpt-5-nano: `python eval/run_answers.py`
 - [x] Monitoring verified (2026-12-02):
   - Grafana: all 26 data panels return data (checked through Grafana's `/api/ds/query`). cAdvisor v0.49.1 cannot read Docker 29's containerd image store ("failed to identify the read-write layer ID") → upgraded to `ghcr.io/google/cadvisor:v0.57.0`; all 19 compose services now have CPU/memory with labels. Fixed panel 12 (limit to `job="retrieval"`) and panel 30 (`or vector(0)`).
   - Loki: one `request_id` traced through gateway → query-api → embedding → retrieval → generation. No secrets in logs. Generation now `.strip()`s the API key; gateway log field renamed `latency_ms` → `latency_s` (nginx `$request_time` is seconds).

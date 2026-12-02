@@ -11,7 +11,7 @@ Qdrant cluster, plus horizontally scalable microservices, full observability (Pr
 |---|---|
 | Vector DB | Qdrant v1.12 — 3-node cluster, 3 shards × replication factor 2 |
 | Embeddings | `BAAI/bge-small-en-v1.5` (384-d) via fastembed/ONNX, CPU |
-| LLM | Groq `openai/gpt-oss-20b`, reasoning effort low (OpenAI-compatible; OpenAI or Gemini via env; `mock-llm` for infra tests) |
+| LLM | OpenAI `gpt-5-nano`, reasoning effort minimal; Ragas judge `gpt-4.1-mini` (Groq or Gemini via env; `mock-llm` for infra tests) |
 | API | FastAPI microservices behind an nginx gateway |
 | Orchestration | Docker Compose (`--scale` for replicas) |
 | Monitoring | Prometheus, Grafana, Alertmanager, cAdvisor, redis-exporter |
@@ -42,12 +42,12 @@ tests/                unit tests (pytest)
 ## Prerequisites
 - Docker Desktop (Windows/macOS, WSL2 backend on Windows) or Docker Engine with the Compose v2 plugin (Linux).
   Give Docker **≥ 8 GB RAM**; 10 GB is recommended for 4-replica load tests. On Windows, set this in `%UserProfile%\.wslconfig`: `[wsl2] memory=10GB processors=6`.
-- An LLM API key. Groq has a free tier: https://console.groq.com/keys
+- An OpenAI API key (https://platform.openai.com/api-keys). Groq or Gemini also work via `LLM_PROVIDER`.
 - Optional for host-side scripts: Python 3.11+ (`pip install httpx matplotlib pandas` for the load/fault scripts and plots).
 
 ## Deploy
 ```bash
-cp .env.example .env          # then set GROQ_API_KEY (and GRAFANA_ADMIN_PASSWORD)
+cp .env.example .env          # then set OPENAI_API_KEY (and GRAFANA_ADMIN_PASSWORD)
 docker compose up --build -d  # first build downloads models (~5-10 min)
 docker compose ps             # all services healthy
 ```
