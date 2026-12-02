@@ -8,7 +8,7 @@
 **Part B (after Docker is up)** — run, verify, measure, report.
 
 Machine: Windows 11, 16 GB RAM, 12 threads, Python 3.13, Git 2.56. Defaults chosen:
-- LLM: **Groq** (`llama-3.1-8b-instant` for answers, also Ragas judge) via env `GROQ_API_KEY`; provider pluggable (OpenAI/Gemini via env).
+- LLM: **Groq** (`openai/gpt-oss-20b` for answers, `openai/gpt-oss-120b` as Ragas judge; the Llama 3.x models were retired from Groq) via env `GROQ_API_KEY`; provider pluggable (OpenAI/Gemini via env).
 - Embeddings: **BAAI/bge-small-en-v1.5** (384-d, CPU, via `fastembed` — no torch, small images).
 - Reranker (bonus): fastembed cross-encoder `Xenova/ms-marco-MiniLM-L-6-v2`.
 - Load test: **Locust**. Eval: **Ragas**. Cache: **Redis**. Gateway LB: **Nginx**.

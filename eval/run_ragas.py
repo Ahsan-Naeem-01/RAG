@@ -84,7 +84,7 @@ def build_judge():
     base = {"groq": "https://api.groq.com/openai/v1", "openai": "https://api.openai.com/v1",
             "gemini": "https://generativelanguage.googleapis.com/v1beta/openai"}[provider]
     key = os.getenv({"groq": "GROQ_API_KEY", "openai": "OPENAI_API_KEY", "gemini": "GEMINI_API_KEY"}[provider], "")
-    llm = ChatOpenAI(model=os.getenv("JUDGE_MODEL", "llama-3.3-70b-versatile"), base_url=base, api_key=key,
+    llm = ChatOpenAI(model=os.getenv("JUDGE_MODEL", "openai/gpt-oss-120b"), base_url=base, api_key=key,
                      temperature=0, max_retries=6, timeout=120)
     emb = FastEmbedEmbeddings(model_name=os.getenv("EMBED_MODEL", "BAAI/bge-small-en-v1.5"))
     return LangchainLLMWrapper(llm), LangchainEmbeddingsWrapper(emb)

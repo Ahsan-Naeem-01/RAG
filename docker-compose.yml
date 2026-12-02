@@ -124,7 +124,7 @@ services:
       <<: *common_env
       SERVICE_NAME: generation
       LLM_PROVIDER: ${LLM_PROVIDER:-groq}
-      LLM_MODEL: ${LLM_MODEL:-llama-3.1-8b-instant}
+      LLM_MODEL: ${LLM_MODEL:-openai/gpt-oss-20b}
       MOCK_LLM_URL: http://mock-llm:8000/v1
     restart: unless-stopped
     deploy:

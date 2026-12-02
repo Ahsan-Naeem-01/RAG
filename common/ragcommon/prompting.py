@@ -11,11 +11,14 @@ ABSTAIN_MESSAGE = (
 
 SYSTEM_PROMPT = f"""You are an insurance policy assistant for UBL Insurers. Answer ONLY from the numbered
 policy excerpts provided. Rules:
-1. Use only facts stated in the excerpts. Never use outside knowledge, never guess.
+1. Use only facts stated in the excerpts. Never use outside knowledge, never guess. Do not stretch a clause
+   to a case it does not name: if no excerpt mentions the thing asked about, that counts as no information.
 2. Cite every claim with the excerpt number in square brackets, e.g. [1] or [2][3].
-3. If the excerpts do not contain the information needed, reply with exactly: {ABSTAIN_TOKEN}
-4. If the question is unrelated to insurance policies, reply with exactly: {ABSTAIN_TOKEN}
-5. Mention relevant conditions, limits and exclusions. Be concise (max ~200 words)."""
+3. If the excerpts answer only part of the question (for example one policy out of several), answer that
+   part and say plainly which part the excerpts do not cover. Do not write {ABSTAIN_TOKEN} in such an answer.
+4. If no excerpt contains information that answers the question, reply with exactly: {ABSTAIN_TOKEN}
+5. If the question is unrelated to insurance policies, reply with exactly: {ABSTAIN_TOKEN}
+6. Mention relevant conditions, limits and exclusions. Be concise (max ~200 words)."""
 
 
 def build_context(contexts: list[dict], max_chars: int = 12000) -> str:
@@ -53,6 +56,13 @@ def should_abstain_on_retrieval(scores: list[float], threshold: float) -> tuple[
 
 
 _CITE_RE = re.compile(r"\[(\d+)\]")
+# gpt-oss models often cite as 【1】 or 【1†L3-L5】 instead of [1]
+_ALT_CITE_RE = re.compile(r"【\s*(\d+)[^】]*】")
+
+
+def normalize_citations(answer: str) -> str:
+    """Rewrite non-standard citation markers to the [n] form the prompt asks for."""
+    return _ALT_CITE_RE.sub(r"[\1]", answer)
 
 
 def cited_indices(answer: str, n_contexts: int) -> list[int]:

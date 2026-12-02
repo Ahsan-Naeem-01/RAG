@@ -17,7 +17,11 @@
 - [x] Ingest: 5 PDFs → 65 chunks in `policies_c512_o10` (3 shards, rf=2, green, 3 peers). Re-scan → all 5 `duplicate`.
 - [x] Threshold tuned on all 56 eval questions (`eval/threshold_scores.tsv`): irrelevant top score ≤ 0.52, answerable ≥ 0.69 → `ABSTAIN_THRESHOLD=0.60`. In-domain unanswerable questions (0.65–0.76) overlap answerable ones, so the LLM `INSUFFICIENT_CONTEXT` rule must catch them.
 - [x] End-to-end with mock LLM: cited answer from the right PDF, cache hit 0.4 ms; off-topic question abstains before the LLM (45 ms).
-- [ ] Groq key is now in `.env` (generation reports `api_key_configured: true`). Next: real answers for the sample questions; check UA* questions abstain via the LLM.
+- [x] Real answers via Groq (2026-12-02). Llama 3.x models are retired on Groq → `openai/gpt-oss-20b` (`LLM_REASONING_EFFORT=low`), judge `openai/gpt-oss-120b`, prices $0.17/$0.36 per 1M. gpt-oss cites as `【1】` → `normalize_citations`. Runner: `eval/run_answers.py` (paced for ~8K TPM).
+  - Run 1 (`eval/results/answers_20261202_054543.jsonl`, old prompt): UA 6/6 and IR 6/6 abstain; all answered questions cite the expected doc; 8 answerable falsely abstained. $0.024.
+  - Prompt: partial answers allowed (rule 3), no stretching a clause to unnamed cases (rule 1). On the 14 hard questions: UA 6/6 abstain, XD05/XD09 now answered; XD08 flips between runs.
+  - Remaining false abstentions are retrieval misses (SF05, SF07 at rank 7; SF14; EX01 gets Air Travel chunks). Rerank: top-5 hit 42→43/44 but ~11 s/query on 1 CPU → keep `RERANK=false`; let the experiment grid test TOP_K=8 and rerank.
+  - [ ] **Next:** full 56-question baseline with the final prompt (was started and stopped): `python eval/run_answers.py`
 - [x] Monitoring verified (2026-12-02):
   - Grafana: all 26 data panels return data (checked through Grafana's `/api/ds/query`). cAdvisor v0.49.1 cannot read Docker 29's containerd image store ("failed to identify the read-write layer ID") → upgraded to `ghcr.io/google/cadvisor:v0.57.0`; all 19 compose services now have CPU/memory with labels. Fixed panel 12 (limit to `job="retrieval"`) and panel 30 (`or vector(0)`).
   - Loki: one `request_id` traced through gateway → query-api → embedding → retrieval → generation. No secrets in logs. Generation now `.strip()`s the API key; gateway log field renamed `latency_ms` → `latency_s` (nginx `$request_time` is seconds).
