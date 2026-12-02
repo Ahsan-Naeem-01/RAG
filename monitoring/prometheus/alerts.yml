@@ -43,7 +43,11 @@ groups:
           description: "LLM API errors at {{ $value }} req/s (check provider status / rate limits)."
 
       - alert: IngestionFailures
-        expr: increase(ingest_failures_total[10m]) > 0
+        # second branch: a reason label seen for the first time starts at 1, which increase() reports as 0
+        expr: |
+          (sum(increase(ingest_failures_total[10m])) > 0)
+            or
+          (sum(ingest_failures_total unless ingest_failures_total offset 10m) > 0)
         labels: { severity: info }
         annotations:
           summary: "Document ingestion failures"

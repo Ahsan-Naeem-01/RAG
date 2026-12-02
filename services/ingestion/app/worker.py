@@ -14,7 +14,7 @@ from prometheus_client import start_http_server
 
 from ragcommon.config import get_settings
 from ragcommon.logging_setup import request_id_var, setup_logging
-from ragcommon.metrics import INGEST_QUEUE
+from ragcommon.metrics import INGEST_FAILURES, INGEST_QUEUE
 
 from .pipeline import OCR_CACHE_DIR, Ingestor
 
@@ -44,6 +44,7 @@ def seed_ocr_cache() -> None:
 def main() -> None:
     signal.signal(signal.SIGTERM, _stop)
     signal.signal(signal.SIGINT, _stop)
+    INGEST_FAILURES.labels("invalid_document")  # export at 0 so increase() sees the first failure
     start_http_server(int(os.getenv("METRICS_PORT", "9100")))
     seed_ocr_cache()
     r = redis.Redis.from_url(S.redis_url)

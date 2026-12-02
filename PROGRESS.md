@@ -17,8 +17,11 @@
 - [x] Ingest: 5 PDFs → 65 chunks in `policies_c512_o10` (3 shards, rf=2, green, 3 peers). Re-scan → all 5 `duplicate`.
 - [x] Threshold tuned on all 56 eval questions (`eval/threshold_scores.tsv`): irrelevant top score ≤ 0.52, answerable ≥ 0.69 → `ABSTAIN_THRESHOLD=0.60`. In-domain unanswerable questions (0.65–0.76) overlap answerable ones, so the LLM `INSUFFICIENT_CONTEXT` rule must catch them.
 - [x] End-to-end with mock LLM: cited answer from the right PDF, cache hit 0.4 ms; off-topic question abstains before the LLM (45 ms).
-- [ ] **Add `GROQ_API_KEY` to `.env`**, then `docker compose up -d generation query-api` and re-run real answers (check UA* questions abstain)
-- [ ] Verify Grafana panels (especially the cAdvisor labels on Docker Desktop), Loki logs, fire test alerts
+- [ ] Groq key is now in `.env` (generation reports `api_key_configured: true`). Next: real answers for the sample questions; check UA* questions abstain via the LLM.
+- [x] Monitoring verified (2026-12-02):
+  - Grafana: all 26 data panels return data (checked through Grafana's `/api/ds/query`). cAdvisor v0.49.1 cannot read Docker 29's containerd image store ("failed to identify the read-write layer ID") → upgraded to `ghcr.io/google/cadvisor:v0.57.0`; all 19 compose services now have CPU/memory with labels. Fixed panel 12 (limit to `job="retrieval"`) and panel 30 (`or vector(0)`).
+  - Loki: one `request_id` traced through gateway → query-api → embedding → retrieval → generation. No secrets in logs. Generation now `.strip()`s the API key; gateway log field renamed `latency_ms` → `latency_s` (nginx `$request_time` is seconds).
+  - Alerts: `faults/alert_test.py` fires each rule via the mock LLM. Times to firing in Alertmanager: NoHealthyReplicas 32s, ServiceDown 74s, HighP95Latency 136s, LLMApiFailures 178s, HighErrorRate 178s (`faults/results/alerts_20261202_053828.json`). IngestionFailures did not fire in that run (new counter series starts at 1, so `increase()` = 0); fixed the rule and pre-created the counter at 0 in the worker, then it fired 20s after a bad upload.
 - [ ] User verifies `eval/questions.md` reference answers → set `verified: true`
 - [ ] `scripts/build_collections` → evaluator full grid → `eval/plot_results.py`
 - [ ] `loadtest/run_matrix.py --mode mock`, then a small real run; record Groq rate limits
@@ -27,5 +30,6 @@
 
 ## Known risks / notes
 - Pinned library versions (fastembed 0.5.1, qdrant-client 1.12.2, ragas 0.2.10, …) need checking at first build.
-- cAdvisor on Docker Desktop/WSL2 may not expose compose labels. Fallback: `docker stats`, which run_matrix.py already samples.
+- cAdvisor: needs v0.57.0+ with Docker's containerd image store (resolved). `run_matrix.py` still samples `docker stats` as a backup.
+- The network here is unstable (PyPI/Docker Hub timeouts, DNS failures). Retry builds per service; the pip cache mounts make retries cheap.
 - Groq does not support `n>1`, so Ragas ResponseRelevancy uses strictness=1.
