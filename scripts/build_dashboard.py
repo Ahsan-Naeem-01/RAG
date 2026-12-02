@@ -79,7 +79,7 @@ row("Pipeline stages")
 panel("Stage latency P95", [("histogram_quantile(0.95, sum by (le, stage) (rate(rag_stage_latency_seconds_bucket[1m])))", "{{stage}}")], unit="s")
 panel("Stage latency avg", [("sum by (stage) (rate(rag_stage_latency_seconds_sum[1m])) / clamp_min(sum by (stage) (rate(rag_stage_latency_seconds_count[1m])),1e-9)", "{{stage}}")], unit="s")
 panel("Stage errors", [("sum by (stage, kind) (rate(rag_stage_errors_total[1m]))", "{{stage}} {{kind}}")], unit="reqps")
-panel("Retrieval top score (avg)", [("rate(rag_retrieval_top_score_sum[5m]) / clamp_min(rate(rag_retrieval_top_score_count[5m]),1e-9)", "{{instance}}")])
+panel("Retrieval top score (avg)", [("sum by (instance) (rate(rag_retrieval_top_score_sum{job=\"retrieval\"}[5m])) / clamp_min(sum by (instance) (rate(rag_retrieval_top_score_count{job=\"retrieval\"}[5m])),1e-9)", "{{instance}}")])
 panel("Requests per replica (load balancing)", [("sum by (service, instance) (rate(rag_http_requests_total{path!~\"/health|/metrics\"}[1m]))", "{{service}} {{instance}}")], unit="reqps", w=16)
 
 row("LLM usage & cost")
@@ -105,7 +105,7 @@ panel("Qdrant memory / up", [("memory_resident_bytes", "{{instance}} resident"),
 row("Offline ingestion")
 panel("Chunks indexed / s", [("sum(rate(ingest_chunks_total[1m]))", "chunks/s")], unit="short")
 panel("Documents by status", [("sum by (status) (ingest_documents_total)", "{{status}}")], kind="bargauge")
-panel("Failures & queue depth", [("sum by (reason) (ingest_failures_total)", "fail {{reason}}"), ("max(ingest_queue_depth)", "queue")])
+panel("Failures & queue depth", [("sum by (reason) (ingest_failures_total) or vector(0)", "fail {{reason}}"), ("max(ingest_queue_depth)", "queue")])
 
 row("Logs (Loki)")
 panel("Errors (all services)", [("{compose_service=~\".+\"} | json | level=~\"ERROR|CRITICAL\"", "")], kind="logs", ds=LOKI, w=24, h=10)

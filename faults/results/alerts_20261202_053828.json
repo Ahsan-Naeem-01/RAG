@@ -1,0 +1,61 @@
+[
+  {
+    "expected": [
+      "LLMApiFailures",
+      "HighErrorRate",
+      "IngestionFailures"
+    ],
+    "pending_after_s": {
+      "LLMApiFailures": 32,
+      "HighErrorRate": 32
+    },
+    "fired_after_s": {
+      "LLMApiFailures": 178,
+      "HighErrorRate": 178
+    },
+    "missing": [
+      "IngestionFailures"
+    ],
+    "scenario": "llm_failures_and_bad_upload",
+    "http_codes": {
+      "502": 229,
+      "200": 3
+    }
+  },
+  {
+    "expected": [
+      "HighP95Latency"
+    ],
+    "pending_after_s": {
+      "HighP95Latency": 22
+    },
+    "fired_after_s": {
+      "HighP95Latency": 136
+    },
+    "missing": [],
+    "scenario": "slow_llm",
+    "http_codes": {
+      "200": 194,
+      "503": 4
+    }
+  },
+  {
+    "expected": [
+      "NoHealthyReplicas",
+      "ServiceDown"
+    ],
+    "pending_after_s": {
+      "NoHealthyReplicas": 21,
+      "ServiceDown": 21
+    },
+    "fired_after_s": {
+      "NoHealthyReplicas": 32,
+      "ServiceDown": 74
+    },
+    "missing": [],
+    "scenario": "generation_down",
+    "http_codes": {
+      "503": 33
+    }
+  }
+]

@@ -58,7 +58,7 @@ services:
     networks: [rag]
 
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    image: ghcr.io/google/cadvisor:v0.57.0
     restart: unless-stopped
     privileged: true
     command: ["--docker_only=true", "--housekeeping_interval=5s", "--store_container_labels=true"]

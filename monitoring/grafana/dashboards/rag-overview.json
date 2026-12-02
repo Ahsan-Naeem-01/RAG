@@ -431,7 +431,7 @@
    },
    "targets": [
     {
-     "expr": "rate(rag_retrieval_top_score_sum[5m]) / clamp_min(rate(rag_retrieval_top_score_count[5m]),1e-9)",
+     "expr": "sum by (instance) (rate(rag_retrieval_top_score_sum{job=\"retrieval\"}[5m])) / clamp_min(sum by (instance) (rate(rag_retrieval_top_score_count{job=\"retrieval\"}[5m])),1e-9)",
      "legendFormat": "{{instance}}",
      "refId": "A",
      "datasource": {
@@ -1030,7 +1030,7 @@
    },
    "targets": [
     {
-     "expr": "sum by (reason) (ingest_failures_total)",
+     "expr": "sum by (reason) (ingest_failures_total) or vector(0)",
      "legendFormat": "fail {{reason}}",
      "refId": "A",
      "datasource": {
