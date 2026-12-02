@@ -8,7 +8,7 @@
 **Part B (after Docker is up)** — run, verify, measure, report.
 
 Machine: Windows 11, 16 GB RAM, 12 threads, Python 3.13, Git 2.56. Defaults chosen:
-- LLM: **OpenAI** `gpt-5-nano` for answers, `gpt-4.1-mini` as Ragas judge, via env `OPENAI_API_KEY` (switched from Groq on 2026-12-03 because of its rate limits); provider pluggable (Groq/Gemini via env).
+- LLM: **OpenAI** `gpt-6-luna` for answers (gpt-5-nano was too cautious on cross-policy questions), `gpt-4.1-mini` as Ragas judge, via env `OPENAI_API_KEY` (switched from Groq on 2026-12-03 because of its rate limits); provider pluggable (Groq/Gemini via env).
 - Embeddings: **BAAI/bge-small-en-v1.5** (384-d, CPU, via `fastembed` — no torch, small images).
 - Reranker (bonus): fastembed cross-encoder `Xenova/ms-marco-MiniLM-L-6-v2`.
 - Load test: **Locust**. Eval: **Ragas**. Cache: **Redis**. Gateway LB: **Nginx**.

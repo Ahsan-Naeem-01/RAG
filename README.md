@@ -11,7 +11,7 @@ Qdrant cluster, plus horizontally scalable microservices, full observability (Pr
 |---|---|
 | Vector DB | Qdrant v1.12 — 3-node cluster, 3 shards × replication factor 2 |
 | Embeddings | `BAAI/bge-small-en-v1.5` (384-d) via fastembed/ONNX, CPU |
-| LLM | OpenAI `gpt-5-nano`, reasoning effort minimal; Ragas judge `gpt-4.1-mini` (Groq or Gemini via env; `mock-llm` for infra tests) |
+| LLM | OpenAI `gpt-6-luna`, reasoning effort low; Ragas judge `gpt-4.1-mini` (Groq or Gemini via env; `mock-llm` for infra tests) |
 | API | FastAPI microservices behind an nginx gateway |
 | Orchestration | Docker Compose (`--scale` for replicas) |
 | Monitoring | Prometheus, Grafana, Alertmanager, cAdvisor, redis-exporter |

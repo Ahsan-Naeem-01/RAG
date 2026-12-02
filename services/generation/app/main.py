@@ -28,7 +28,7 @@ PROVIDERS = {
     "mock": (os.getenv("MOCK_LLM_URL", "http://mock-llm:8000/v1"), None),
 }
 PROVIDER = os.getenv("LLM_PROVIDER", "openai").lower()
-MODEL = os.getenv("LLM_MODEL", "gpt-5-nano")
+MODEL = os.getenv("LLM_MODEL", "gpt-6-luna")
 BASE_URL = os.getenv("LLM_BASE_URL") or PROVIDERS[PROVIDER][0]
 _key_env = PROVIDERS[PROVIDER][1]
 API_KEY = os.getenv(_key_env, "").strip() if _key_env else "mock"  # strip: CRLF/space in .env breaks the header
