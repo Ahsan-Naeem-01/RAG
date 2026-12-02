@@ -131,3 +131,35 @@ def test_normalize_citations_fullwidth():
     a = normalize_citations("Flood is covered【1】 and【3†L4-L9】, see [2].")
     assert a == "Flood is covered[1] and[3], see [2]."
     assert cited_indices(a, 3) == [0, 2, 1]
+
+
+# Real gpt-6-luna replies (eval/results/answers_20261203_040856.jsonl)
+PROSE_DECLINES = [
+    "The excerpts do not specify which documents are required to submit a motor insurance claim. [1][3][4]",
+    "The excerpts do not specify the geographical coverage of the domestic air travel insurance. [1][2][3]",
+    "The excerpts do not state a maximum sum insured available under the Muhafiz personal accident policy. "
+    "They say only that total payments for claims in one insurance period cannot exceed the Sum Insured shown "
+    "in the Schedule. [1]",
+    "The provided excerpts do not mention coverage for spacecraft.",
+]
+REAL_ANSWERS = [
+    "Under the personal accident policy, death or permanent disablement must occur within 12 calendar months of "
+    "the accident. [2] The excerpts do not specify a time limit for death or disablement claims under the travel policy. [3]",
+    "No. The excerpts exclude accidents under the influence of alcohol or drugs from the International Air Travel "
+    "policy. [1][2] The excerpts do not provide information about a motor policy.",
+    "The excerpts show different details, but do not provide enough information for a full comparison.\n\n"
+    "- Domestic: Coverage applies in Pakistan except the insured's city of residence. [1]",
+    "The excerpts do not list every exclusion, but the home policy excludes terrorism, war, nuclear radiation, "
+    "consequential loss under the riot and strike cover, goods held in trust, bullion, unset precious stones, "
+    "curios and works of art unless expressly stated, and loss from cessation of work or dispossession. [1][2][4]",
+]
+
+
+@pytest.mark.parametrize("answer", PROSE_DECLINES)
+def test_prose_decline_is_abstention(answer):
+    assert is_abstention(answer)
+
+
+@pytest.mark.parametrize("answer", REAL_ANSWERS)
+def test_partial_or_caveated_answer_is_not_abstention(answer):
+    assert not is_abstention(answer)
