@@ -12,10 +12,12 @@
 - [x] Ragas runner, experiment grid, load-test matrix, fault scripts, CI workflow
 - [x] README, `docs/architecture.md`, `docs/api.md`, `docs/report.md` skeleton
 
-## Part B (needs Docker): next
-- [ ] `docker compose up --build -d`; fix build and health issues (versions are untested in containers so far)
-- [ ] Ingest (`POST /ingest/scan`), re-run to prove dedupe, check vector counts and that the cluster has 3 peers
-- [ ] Run the 10 sample questions; tune `ABSTAIN_THRESHOLD` from real top scores
+## Part B (needs Docker): in progress
+- [x] `docker compose up --build -d` (2026-12-02): all 24 containers healthy, all 17 Prometheus targets up. Fixes: pip timeout/retries in every Dockerfile, BuildKit pip cache mount (embedding/retrieval/ingestion/eval) for the flaky network. Docker Desktop disk moved to D: (C: was full).
+- [x] Ingest: 5 PDFs → 65 chunks in `policies_c512_o10` (3 shards, rf=2, green, 3 peers). Re-scan → all 5 `duplicate`.
+- [x] Threshold tuned on all 56 eval questions (`eval/threshold_scores.tsv`): irrelevant top score ≤ 0.52, answerable ≥ 0.69 → `ABSTAIN_THRESHOLD=0.60`. In-domain unanswerable questions (0.65–0.76) overlap answerable ones, so the LLM `INSUFFICIENT_CONTEXT` rule must catch them.
+- [x] End-to-end with mock LLM: cited answer from the right PDF, cache hit 0.4 ms; off-topic question abstains before the LLM (45 ms).
+- [ ] **Add `GROQ_API_KEY` to `.env`**, then `docker compose up -d generation query-api` and re-run real answers (check UA* questions abstain)
 - [ ] Verify Grafana panels (especially the cAdvisor labels on Docker Desktop), Loki logs, fire test alerts
 - [ ] User verifies `eval/questions.md` reference answers → set `verified: true`
 - [ ] `scripts/build_collections` → evaluator full grid → `eval/plot_results.py`

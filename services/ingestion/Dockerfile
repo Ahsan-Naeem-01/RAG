@@ -1,12 +1,12 @@
 # Build context: repo root. One image, three roles: api | worker | cli
 FROM python:3.11-slim
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PYTHONPATH=/app/common:/app \
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DEFAULT_TIMEOUT=120 PIP_RETRIES=10 PYTHONPATH=/app/common:/app \
     HF_HOME=/models/hf SERVICE_NAME=ingestion
 RUN apt-get update && apt-get install -y --no-install-recommends curl libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY services/ingestion/requirements.txt .
-RUN pip install -r requirements.txt
+RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt
 ARG EMBED_MODEL=BAAI/bge-small-en-v1.5
 # bake tokenizer (token-accurate chunking) so the container works offline
 RUN python -c "from tokenizers import Tokenizer; Tokenizer.from_pretrained('${EMBED_MODEL}')"
