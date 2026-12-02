@@ -11,6 +11,7 @@ from ragcommon.prompting import (
     ABSTAIN_TOKEN,
     build_messages,
     cited_indices,
+    normalize_citations,
     is_abstention,
     should_abstain_on_retrieval,
 )
@@ -124,3 +125,82 @@ def test_secrets_are_redacted():
     rec = logging.makeLogRecord({"msg": "auth Bearer abc.def.ghi", "levelname": "INFO", "name": "t"})
     out = json.loads(JsonFormatter("svc").format(rec))
     assert out["service"] == "svc" and "abc.def" not in out["msg"]
+
+
+def test_normalize_citations_fullwidth():
+    a = normalize_citations("Flood is covered【1】 and【3†L4-L9】, see [2].")
+    assert a == "Flood is covered[1] and[3], see [2]."
+    assert cited_indices(a, 3) == [0, 2, 1]
+
+
+# Real gpt-6-luna replies (eval/results/answers_20261203_040856.jsonl)
+PROSE_DECLINES = [
+    "The excerpts do not specify which documents are required to submit a motor insurance claim. [1][3][4]",
+    "The excerpts do not specify the geographical coverage of the domestic air travel insurance. [1][2][3]",
+    "The excerpts do not state a maximum sum insured available under the Muhafiz personal accident policy. "
+    "They say only that total payments for claims in one insurance period cannot exceed the Sum Insured shown "
+    "in the Schedule. [1]",
+    "The provided excerpts do not mention coverage for spacecraft.",
+]
+REAL_ANSWERS = [
+    "Under the personal accident policy, death or permanent disablement must occur within 12 calendar months of "
+    "the accident. [2] The excerpts do not specify a time limit for death or disablement claims under the travel policy. [3]",
+    "No. The excerpts exclude accidents under the influence of alcohol or drugs from the International Air Travel "
+    "policy. [1][2] The excerpts do not provide information about a motor policy.",
+    "The excerpts show different details, but do not provide enough information for a full comparison.\n\n"
+    "- Domestic: Coverage applies in Pakistan except the insured's city of residence. [1]",
+    "The excerpts do not list every exclusion, but the home policy excludes terrorism, war, nuclear radiation, "
+    "consequential loss under the riot and strike cover, goods held in trust, bullion, unset precious stones, "
+    "curios and works of art unless expressly stated, and loss from cessation of work or dispossession. [1][2][4]",
+]
+
+
+@pytest.mark.parametrize("answer", PROSE_DECLINES)
+def test_prose_decline_is_abstention(answer):
+    assert is_abstention(answer)
+
+
+@pytest.mark.parametrize("answer", REAL_ANSWERS)
+def test_partial_or_caveated_answer_is_not_abstention(answer):
+    assert not is_abstention(answer)
+
+
+# ---------------------------------------------------------------- policy routing
+from ragcommon.parsing import POLICY_TYPES  # noqa: E402
+from ragcommon.routing import detect_policy_type, mentioned_policies  # noqa: E402
+
+
+@pytest.mark.parametrize("question,expected", [
+    ("Does motor insurance cover damage caused by flooding?", "motor"),
+    ("What depreciation rate applies to replacement parts for a car that is 13 to 24 months old?", "motor"),
+    ("What are the major exclusions under the home insurance policy?", "home"),
+    ("When is compensation payable under the personal accident (Muhafiz) policy?", "personal_accident"),
+    ("What is the maximum sum insured under Muhafiz?", "personal_accident"),
+    ("What is the maximum insured age under the domestic air travel policy?", "travel_domestic"),
+    ("Does international travel insurance cover medical emergencies?", "travel_international"),
+    ("If I lose my credit card abroad, how much can be advanced?", "travel_international"),
+])
+def test_single_policy_is_detected(question, expected):
+    assert detect_policy_type(question) == expected
+
+
+@pytest.mark.parametrize("question", [
+    # several policies: filtering would drop half the answer
+    "Are injuries from dangerous sports covered under the personal accident and travel policies?",
+    "How do the motor and home policies treat earthquake damage?",
+    "How do the domestic and international travel policies handle lost checked-in baggage?",
+    "Is my car covered if I drive abroad?",
+    # bare "travel" could be either travel policy
+    "Does travel insurance cover damage to a spacecraft?",
+    # no policy named
+    "Under what circumstances can an insurance claim be rejected?",
+    "What is the current price of Bitcoin?",
+])
+def test_no_filter_when_zero_or_several_policies(question):
+    assert detect_policy_type(question) is None
+
+
+def test_detected_types_exist_in_the_index():
+    indexed = set(POLICY_TYPES.values())
+    for q in ("motor", "home", "personal accident", "domestic", "international"):
+        assert mentioned_policies(q) <= indexed

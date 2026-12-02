@@ -39,7 +39,7 @@ Discussion: **[TODO]** quality vs latency vs tokens/cost for each of chunk size,
 ## 7. Load testing and scalability
 Workloads of 1, 10, 25, 50 and 100 users, each run against 1, 2 and 4 replicas of query-api, retrieval, embedding and generation.
 - Simulated LLM (infrastructure only): **[TODO: graphs `loadtest/results/mock_scaling.png`, table]**
-- Real LLM end-to-end: **[TODO]**. Groq rate limits: **[TODO: RPM/TPM for the chosen model and tier]**.
+- Real LLM end-to-end: **[TODO]**. OpenAI rate limits: **[TODO: RPM/TPM for gpt-6-luna on this account's tier]**.
 - Bottleneck analysis: **[TODO]**. The expected bottleneck is CPU-bound embedding under a mocked LLM, and LLM latency and rate limits with the real one.
 
 ## 8. Reliability and fault tolerance

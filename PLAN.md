@@ -8,7 +8,7 @@
 **Part B (after Docker is up)** — run, verify, measure, report.
 
 Machine: Windows 11, 16 GB RAM, 12 threads, Python 3.13, Git 2.56. Defaults chosen:
-- LLM: **Groq** (`llama-3.1-8b-instant` for answers, also Ragas judge) via env `GROQ_API_KEY`; provider pluggable (OpenAI/Gemini via env).
+- LLM: **OpenAI** `gpt-6-luna` for answers (gpt-5-nano was too cautious on cross-policy questions), `gpt-4.1-mini` as Ragas judge, via env `OPENAI_API_KEY` (switched from Groq on 2026-12-03 because of its rate limits); provider pluggable (Groq/Gemini via env).
 - Embeddings: **BAAI/bge-small-en-v1.5** (384-d, CPU, via `fastembed` — no torch, small images).
 - Reranker (bonus): fastembed cross-encoder `Xenova/ms-marco-MiniLM-L-6-v2`.
 - Load test: **Locust**. Eval: **Ragas**. Cache: **Redis**. Gateway LB: **Nginx**.
@@ -77,13 +77,13 @@ tests/                      # pytest unit tests (chunking, dedupe, abstention, p
 2. Run the 10 sample questions; tune abstention threshold.
 3. Verify Grafana dashboards, Loki logs, fire test alerts.
 4. User verifies eval answers → run experiments → results tables/plots.
-5. Load test matrix (mock LLM first, then small real-LLM run; document Groq rate limits).
+5. Load test matrix (mock LLM first, then small real-LLM run; document LLM rate limits).
 6. Fault tests → results.
 7. Fill report with measured numbers; live URL via Cloudflare Tunnel (or cloud VM); push to GitHub.
 
 ## User actions
 - Finish Docker Desktop install (WSL2 backend, `.wslconfig` memory=10GB).
-- Put `GROQ_API_KEY` in `.env`; create GitHub repo.
+- Put `OPENAI_API_KEY` in `.env`; create GitHub repo.
 - Review/verify `eval/questions.jsonl` reference answers.
 - Confirm dataset snapshot with instructor.
 

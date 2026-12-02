@@ -11,11 +11,16 @@ ABSTAIN_MESSAGE = (
 
 SYSTEM_PROMPT = f"""You are an insurance policy assistant for UBL Insurers. Answer ONLY from the numbered
 policy excerpts provided. Rules:
-1. Use only facts stated in the excerpts. Never use outside knowledge, never guess.
+1. Use only facts stated in the excerpts. Never use outside knowledge, never guess. Do not stretch a clause
+   to a case it does not name: if no excerpt mentions the thing asked about, that counts as no information.
 2. Cite every claim with the excerpt number in square brackets, e.g. [1] or [2][3].
-3. If the excerpts do not contain the information needed, reply with exactly: {ABSTAIN_TOKEN}
-4. If the question is unrelated to insurance policies, reply with exactly: {ABSTAIN_TOKEN}
-5. Mention relevant conditions, limits and exclusions. Be concise (max ~200 words)."""
+3. If the excerpts answer only part of the question (for example one policy out of several), answer that
+   part and say plainly which part the excerpts do not cover. Do not write {ABSTAIN_TOKEN} in such an answer.
+4. If no excerpt contains information that answers the question, reply with exactly {ABSTAIN_TOKEN} and nothing
+   else. Do not explain what the excerpts lack: a reply that would only say the excerpts do not cover the
+   question must be {ABSTAIN_TOKEN}.
+5. If the question is unrelated to insurance policies, reply with exactly: {ABSTAIN_TOKEN}
+6. Mention relevant conditions, limits and exclusions. Be concise (max ~200 words)."""
 
 
 def build_context(contexts: list[dict], max_chars: int = 12000) -> str:
@@ -39,9 +44,22 @@ def build_messages(question: str, contexts: list[dict]) -> list[dict]:
     ]
 
 
+# Some models decline in prose ("The excerpts do not specify X.") instead of writing the token.
+_PROSE_DECLINE_RE = re.compile(
+    r"^(the\s+)?((provided|given|above|policy|available)\s+)*(excerpts?|documents?|text|context|policy wording)\s+"
+    r"(do|does)\s+not\s+(specify|state|provide|mention|contain|include|say|list|address|cover|establish|give|"
+    r"indicate|describe|define|set out|explain)\b",
+    re.IGNORECASE,
+)
+_PROSE_DECLINE_MAX_CHARS = 300  # longer replies carry real content after the caveat (partial answers)
+
+
 def is_abstention(answer: str) -> bool:
     a = answer.strip()
-    return ABSTAIN_TOKEN in a or a.lower().startswith(("i don't know", "i do not know"))
+    if ABSTAIN_TOKEN in a or a.lower().startswith(("i don't know", "i do not know")):
+        return True
+    body = re.sub(r"\s*\[\d+\]", "", a).strip()  # drop citation markers
+    return len(body) <= _PROSE_DECLINE_MAX_CHARS and bool(_PROSE_DECLINE_RE.match(body))
 
 
 def should_abstain_on_retrieval(scores: list[float], threshold: float) -> tuple[bool, str]:
@@ -53,6 +71,13 @@ def should_abstain_on_retrieval(scores: list[float], threshold: float) -> tuple[
 
 
 _CITE_RE = re.compile(r"\[(\d+)\]")
+# gpt-oss models often cite as 【1】 or 【1†L3-L5】 instead of [1]
+_ALT_CITE_RE = re.compile(r"【\s*(\d+)[^】]*】")
+
+
+def normalize_citations(answer: str) -> str:
+    """Rewrite non-standard citation markers to the [n] form the prompt asks for."""
+    return _ALT_CITE_RE.sub(r"[\1]", answer)
 
 
 def cited_indices(answer: str, n_contexts: int) -> list[int]:

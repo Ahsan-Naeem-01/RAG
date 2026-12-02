@@ -32,6 +32,7 @@ class Settings:
     rerank: bool = field(default_factory=lambda: _b("RERANK"))
     rerank_model: str = field(default_factory=lambda: os.getenv("RERANK_MODEL", "Xenova/ms-marco-MiniLM-L-6-v2"))
     abstain_threshold: float = field(default_factory=lambda: _f("ABSTAIN_THRESHOLD", 0.60))
+    policy_filter: bool = field(default_factory=lambda: _b("POLICY_FILTER", "true"))  # see ragcommon.routing
 
     # qdrant
     qdrant_urls: tuple[str, ...] = field(
