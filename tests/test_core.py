@@ -11,6 +11,7 @@ from ragcommon.prompting import (
     ABSTAIN_TOKEN,
     build_messages,
     cited_indices,
+    normalize_citations,
     is_abstention,
     should_abstain_on_retrieval,
 )
@@ -124,3 +125,9 @@ def test_secrets_are_redacted():
     rec = logging.makeLogRecord({"msg": "auth Bearer abc.def.ghi", "levelname": "INFO", "name": "t"})
     out = json.loads(JsonFormatter("svc").format(rec))
     assert out["service"] == "svc" and "abc.def" not in out["msg"]
+
+
+def test_normalize_citations_fullwidth():
+    a = normalize_citations("Flood is covered【1】 and【3†L4-L9】, see [2].")
+    assert a == "Flood is covered[1] and[3], see [2]."
+    assert cited_indices(a, 3) == [0, 2, 1]
