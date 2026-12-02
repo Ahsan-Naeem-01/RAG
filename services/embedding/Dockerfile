@@ -1,11 +1,11 @@
 # Build context: repo root
 FROM python:3.11-slim
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DEFAULT_TIMEOUT=120 PIP_RETRIES=10 \
     MODEL_CACHE=/models PYTHONPATH=/app/common SERVICE_NAME=embedding
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY services/embedding/requirements.txt .
-RUN pip install -r requirements.txt
+RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt
 ARG EMBED_MODEL=BAAI/bge-small-en-v1.5
 ENV EMBED_MODEL=${EMBED_MODEL}
 # bake the model into the image -> fast, offline-capable scale-out

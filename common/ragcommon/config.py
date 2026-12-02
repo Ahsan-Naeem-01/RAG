@@ -31,7 +31,7 @@ class Settings:
     top_k: int = field(default_factory=lambda: _i("TOP_K", 5))
     rerank: bool = field(default_factory=lambda: _b("RERANK"))
     rerank_model: str = field(default_factory=lambda: os.getenv("RERANK_MODEL", "Xenova/ms-marco-MiniLM-L-6-v2"))
-    abstain_threshold: float = field(default_factory=lambda: _f("ABSTAIN_THRESHOLD", 0.55))
+    abstain_threshold: float = field(default_factory=lambda: _f("ABSTAIN_THRESHOLD", 0.60))
 
     # qdrant
     qdrant_urls: tuple[str, ...] = field(
