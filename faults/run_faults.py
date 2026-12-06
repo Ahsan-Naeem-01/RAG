@@ -20,7 +20,7 @@ from pathlib import Path
 import httpx
 
 ROOT = Path(__file__).resolve().parent.parent
-API = os.getenv("RAG_API_URL", "http://localhost:8080")
+API = os.getenv("RAG_API_URL", "http://localhost:8081")
 RES = ROOT / "faults" / "results"
 Q = "Does motor insurance cover damage caused by flooding?"
 

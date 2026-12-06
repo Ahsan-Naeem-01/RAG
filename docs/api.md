@@ -1,6 +1,6 @@
 # API
 
-All external traffic goes through the gateway at `http://localhost:8080`. Every response carries an `X-Request-ID` header; send your own to correlate client logs with Loki.
+All external traffic goes through the gateway at `http://localhost:8081` (host port `GATEWAY_PORT`, default 8081; `gateway:8080` inside the Docker network). Every response carries an `X-Request-ID` header; send your own to correlate client logs with Loki.
 
 ## POST /query
 Ask a question.

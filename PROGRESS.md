@@ -41,6 +41,7 @@
   - `EXTRACTION_VERSION = 2`: cache `data/extracted/<doc_id>.v2.json`, `extraction_version` in every chunk, re-index of same PDF when the version is older (status `reindexed`, new chunks written before stale ones are deleted). Manifest keeps the 2026-12-01 snapshot date. OCR took ~11 min for the 20 scanned pages. 47 tests pass.
   - Re-ingested: 5/5 `reindexed`, 65 chunks, 0 stale, second scan all `duplicate`. Answers (`eval/results/answers_20261206_214138.jsonl`, verified question set): EX07 and XD05 now include polo/steeplechasing/football; CC03 (reworded) answered; only SF05, SF07, SF14 declined (chunk size, see above).
   - Port 8080: `remotegallery.exe` is running on the host again, so the gateway container could not publish 8080 when recreated. Re-ingest and eval were run inside the Docker network (`RAG_API_URL=http://gateway:8080`).
+- [x] Gateway host port is now `GATEWAY_PORT` (default **8081**; still 8080 inside the network) because port 8080 on this machine is used by another program. Scripts, CI and docs use `localhost:8081`; Swagger at http://localhost:8081/docs.
 - [ ] `scripts/build_collections` → evaluator full grid → `eval/plot_results.py`
 - [ ] `loadtest/run_matrix.py --mode mock`, then a small real run; record Groq rate limits
 - [ ] `faults/run_faults.py`

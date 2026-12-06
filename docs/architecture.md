@@ -12,7 +12,7 @@ flowchart LR
   end
 
   subgraph Online["Online pipeline — query"]
-    U([User]) --> GW[nginx gateway :8080<br/>LB, rate limit, request-id]
+    U([User]) --> GW[nginx gateway :8081 host / :8080 in network<br/>LB, rate limit, request-id]
     GW --> QA[query-api ×N<br/>orchestrator, cache, backpressure]
     QA <-- exact cache --> RC[(Redis)]
     QA -- POST /retrieve --> RET[retrieval ×N<br/>+ optional reranker]

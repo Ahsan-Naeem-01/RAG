@@ -53,19 +53,19 @@ docker compose ps             # all services healthy
 ```
 Index the dataset (offline pipeline, asynchronous via the Redis queue and workers):
 ```bash
-curl -X POST localhost:8080/ingest/scan
-curl localhost:8080/ingest/jobs        # status per file: indexed | duplicate | failed
+curl -X POST localhost:8081/ingest/scan
+curl localhost:8081/ingest/jobs        # status per file: indexed | duplicate | failed
 ```
 Ask a question:
 ```bash
-curl -s localhost:8080/query -H "content-type: application/json" \
+curl -s localhost:8081/query -H "content-type: application/json" \
   -d '{"question":"Does motor insurance cover damage caused by flooding?"}'
 ```
-PowerShell: `Invoke-RestMethod localhost:8080/query -Method Post -ContentType application/json -Body '{"question":"Does motor insurance cover flood damage?"}'`
+PowerShell: `Invoke-RestMethod localhost:8081/query -Method Post -ContentType application/json -Body '{"question":"Does motor insurance cover flood damage?"}'`
 
 | URL | What |
 |---|---|
-| http://localhost:8080/docs | Query API (Swagger) |
+| http://localhost:8081/docs | Query API (Swagger) |
 | http://localhost:3000 | Grafana, dashboard "Insurance RAG — Overview" (anonymous viewer enabled) |
 | http://localhost:9090 | Prometheus (targets, alert rules) |
 | http://localhost:9093 | Alertmanager |
