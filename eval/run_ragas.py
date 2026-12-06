@@ -90,7 +90,11 @@ def build_judge():
     return LangchainLLMWrapper(llm), LangchainEmbeddingsWrapper(emb)
 
 
-def ragas_score(rows: list[dict]) -> pd.DataFrame:
+JUDGE_PRICE_IN = float(os.getenv("JUDGE_PRICE_INPUT_PER_M", "0.40"))   # gpt-4.1-mini, USD per 1M tokens
+JUDGE_PRICE_OUT = float(os.getenv("JUDGE_PRICE_OUTPUT_PER_M", "1.60"))
+
+
+def ragas_score(rows: list[dict]) -> tuple[pd.DataFrame, dict]:
     from ragas import EvaluationDataset, RunConfig, evaluate
     from ragas.metrics import (
         AnswerCorrectness,
@@ -100,7 +104,10 @@ def ragas_score(rows: list[dict]) -> pd.DataFrame:
         ResponseRelevancy,
     )
 
+    from langchain_community.callbacks.openai_info import OpenAICallbackHandler
+
     llm, emb = build_judge()
+    usage = OpenAICallbackHandler()  # counts judge tokens across all Ragas calls
     ds = EvaluationDataset.from_list([
         {"user_input": r["question"], "response": r["answer"], "retrieved_contexts": r["contexts"] or [""],
          "reference": r["reference"]} for r in rows
@@ -108,13 +115,17 @@ def ragas_score(rows: list[dict]) -> pd.DataFrame:
     metrics = [Faithfulness(), ResponseRelevancy(strictness=1),  # strictness=1: Groq does not support n>1
                LLMContextPrecisionWithReference(), LLMContextRecall(), AnswerCorrectness()]
     res = evaluate(ds, metrics=metrics, llm=llm, embeddings=emb, raise_exceptions=False, show_progress=True,
+                   callbacks=[usage],
                    run_config=RunConfig(max_workers=int(os.getenv("JUDGE_WORKERS", "4")), max_retries=8, max_wait=60, timeout=180))
+    judge = {"judge_calls": usage.successful_requests, "judge_prompt_tokens": usage.prompt_tokens,
+             "judge_completion_tokens": usage.completion_tokens,
+             "judge_cost_usd": round(usage.prompt_tokens / 1e6 * JUDGE_PRICE_IN + usage.completion_tokens / 1e6 * JUDGE_PRICE_OUT, 4)}
     df = res.to_pandas()
-    return df.rename(columns={"answer_relevancy": "answer_relevancy", "llm_context_precision_with_reference": "context_precision"})
+    return df.rename(columns={"answer_relevancy": "answer_relevancy", "llm_context_precision_with_reference": "context_precision"}), judge
 
 
 # ------------------------------------------------------------------ 3. main
-def summarize(name: str, cfg: dict, rows: list[dict], scores: pd.DataFrame | None) -> dict:
+def summarize(name: str, cfg: dict, rows: list[dict], scores: pd.DataFrame | None, judge: dict | None = None) -> dict:
     ans = [r for r in rows if r["category"] in ANSWERABLE]
     abst = [r for r in rows if r["category"] in ABSTAIN_CATS]
     lat = [r["latency_s"] for r in rows if r.get("latency_s") and not r.get("error")]
@@ -129,6 +140,7 @@ def summarize(name: str, cfg: dict, rows: list[dict], scores: pd.DataFrame | Non
         "p95_latency_s": round(sorted(lat)[int(0.95 * (len(lat) - 1))], 3) if lat else None,
         "avg_prompt_tokens": round(statistics.mean([r.get("prompt_tokens", 0) for r in rows]), 1),
         "total_cost_usd": round(sum(r.get("cost_usd", 0) for r in rows), 6),
+        **(judge or {}),
     }
     if scores is not None:
         for m in ("faithfulness", "answer_relevancy", "context_precision", "context_recall", "answer_correctness"):
@@ -162,14 +174,14 @@ def main() -> None:
     for name, cfg in exps.items():
         print(f"\n=== config {name}: {cfg}", flush=True)
         rows = asyncio.run(run_config(questions, cfg))
-        scores = None
+        scores, judge = None, None
         ans_rows = [r for r in rows if r["category"] in ANSWERABLE and not r.get("error")]
         if not args.no_ragas and ans_rows:
-            scores = ragas_score(ans_rows)
+            scores, judge = ragas_score(ans_rows)
             per_q = pd.DataFrame(ans_rows)[["id", "category"]].reset_index(drop=True).join(scores)
             per_q.to_csv(out_dir / f"{name}_ragas.csv", index=False)
         (out_dir / f"{name}_answers.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")
-        s = summarize(name, cfg, rows, scores)
+        s = summarize(name, cfg, rows, scores, judge)
         print(json.dumps(s, indent=2), flush=True)
         summaries.append(s)
 

@@ -14,6 +14,7 @@ from tenacity import AsyncRetrying, retry_if_exception, stop_after_attempt, wait
 from ragcommon.config import get_settings
 from ragcommon.logging_setup import setup_logging
 from ragcommon.metrics import LLM_CALLS, LLM_COST, LLM_TOKENS, StageTimer, instrument_app
+from ragcommon.prompting import CONTEXT_MAX_CHARS as DEFAULT_CONTEXT_MAX_CHARS
 from ragcommon.prompting import build_messages, cited_indices, is_abstention, normalize_citations
 
 S = get_settings()
@@ -39,7 +40,8 @@ PRICE_OUT = float(os.getenv("LLM_PRICE_OUTPUT_PER_M", "0.08"))
 _temp = os.getenv("LLM_TEMPERATURE", "0.0").strip()
 TEMPERATURE = float(_temp) if _temp else None  # empty = not sent (OpenAI reasoning models accept only the default)
 MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", "600"))  # reasoning models count hidden reasoning tokens here too
-REASONING_EFFORT = os.getenv("LLM_REASONING_EFFORT", "").strip()  # e.g. "low" for gpt-oss; empty = not sent
+REASONING_EFFORT = os.getenv("LLM_REASONING_EFFORT", "").strip()  # e.g. "low"; empty = not sent
+CONTEXT_MAX_CHARS = int(os.getenv("CONTEXT_MAX_CHARS", str(DEFAULT_CONTEXT_MAX_CHARS)))  # cap on excerpt text in the prompt
 
 if not API_KEY:
     log.error("LLM API key missing", extra={"provider": PROVIDER, "env_var": _key_env})
@@ -119,7 +121,7 @@ async def call_llm(messages: list[dict], model: str) -> tuple[dict, int]:
 @app.post("/generate", response_model=GenerateResponse)
 async def generate(req: GenerateRequest) -> GenerateResponse:
     model = req.model or MODEL
-    messages = build_messages(req.question, req.contexts)
+    messages = build_messages(req.question, req.contexts, CONTEXT_MAX_CHARS)
     t0 = time.perf_counter()
     try:
         with StageTimer("llm"):

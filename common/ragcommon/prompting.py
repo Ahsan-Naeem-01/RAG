@@ -23,7 +23,12 @@ policy excerpts provided. Rules:
 6. Mention relevant conditions, limits and exclusions. Be concise (max ~200 words)."""
 
 
-def build_context(contexts: list[dict], max_chars: int = 12000) -> str:
+# Large enough for 10 chunks of 512 tokens or 5 of 1,024, so top_k / chunk_size experiments send the LLM everything they
+# retrieve (the old 12,000 cap silently dropped chunks: 1,024-token chunks were cut to 2 of 5).
+CONTEXT_MAX_CHARS = 30000
+
+
+def build_context(contexts: list[dict], max_chars: int = CONTEXT_MAX_CHARS) -> str:
     parts, used = [], 0
     for i, c in enumerate(contexts, start=1):
         src = f"{c.get('policy_label') or c.get('policy_type', '')}, {c.get('file', '')} p.{c.get('page_start', '?')}"
@@ -37,10 +42,10 @@ def build_context(contexts: list[dict], max_chars: int = 12000) -> str:
     return "\n\n".join(parts)
 
 
-def build_messages(question: str, contexts: list[dict]) -> list[dict]:
+def build_messages(question: str, contexts: list[dict], max_chars: int = CONTEXT_MAX_CHARS) -> list[dict]:
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": f"Policy excerpts:\n\n{build_context(contexts)}\n\nQuestion: {question}\nAnswer:"},
+        {"role": "user", "content": f"Policy excerpts:\n\n{build_context(contexts, max_chars)}\n\nQuestion: {question}\nAnswer:"},
     ]
 
 

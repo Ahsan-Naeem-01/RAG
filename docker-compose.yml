@@ -92,6 +92,7 @@ services:
     environment:
       <<: *common_env
       SERVICE_NAME: embedding
+      HF_HUB_OFFLINE: "1"   # model is baked into the image; never hit HuggingFace at runtime
       EMBED_THREADS: ${EMBED_THREADS:-2}
     restart: unless-stopped
     deploy:
@@ -107,6 +108,7 @@ services:
     environment:
       <<: *common_env
       SERVICE_NAME: retrieval
+      HF_HUB_OFFLINE: "1"   # reranker is baked into the image; never hit HuggingFace at runtime
     restart: unless-stopped
     depends_on:
       qdrant-1: { condition: service_healthy }
