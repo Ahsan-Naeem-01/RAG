@@ -112,4 +112,4 @@ pytest -q tests
 - Grafana anonymous access is read-only (Viewer role).
 
 ## Dataset
-UBL Insurers policy wordings, downloaded from https://ublinsurers.com/media/policy-wordings. The snapshot date and SHA-256 of each file are recorded in [data/manifest.json](data/manifest.json). Home, Motor and Personal Accident are **scanned PDFs**, so their text comes from OCR (RapidOCR); the extracted text is cached in `data/extracted/`.
+UBL Insurers policy wordings, downloaded from https://ublinsurers.com/media/policy-wordings. The snapshot date and SHA-256 of each file are recorded in [data/manifest.json](data/manifest.json). Home, Motor and Personal Accident are **scanned PDFs**, so their text comes from OCR (RapidOCR); the extracted text is cached in `data/extracted/` (fused 200/300/400 DPI OCR, `EXTRACTION_VERSION` 2; regenerate with `python scripts/extract_text.py`).

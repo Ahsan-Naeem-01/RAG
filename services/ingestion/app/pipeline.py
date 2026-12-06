@@ -14,14 +14,28 @@ from dataclasses import dataclass
 
 import httpx
 from qdrant_client import models
-from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential_jitter
-
 from ragcommon.chunking import chunk_pages, embedding_text, get_token_counter
 from ragcommon.config import Settings
 from ragcommon.ids import point_id, sha256_bytes
-from ragcommon.metrics import INGEST_CHUNKS, INGEST_DOCS, INGEST_DURATION, INGEST_FAILURES
-from ragcommon.parsing import InvalidDocumentError, extract_pages_cached, policy_type_from_name
+from ragcommon.metrics import (
+    INGEST_CHUNKS,
+    INGEST_DOCS,
+    INGEST_DURATION,
+    INGEST_FAILURES,
+)
+from ragcommon.parsing import (
+    EXTRACTION_VERSION,
+    InvalidDocumentError,
+    extract_pages_cached,
+    policy_type_from_name,
+)
 from ragcommon.qdrant_store import QdrantPool
+from tenacity import (
+    retry,
+    retry_if_exception_type,
+    stop_after_attempt,
+    wait_exponential_jitter,
+)
 
 log = logging.getLogger("ingestion")
 EMBED_BATCH = int(os.getenv("EMBED_BATCH", "32"))
@@ -80,7 +94,8 @@ class Ingestor:
                 raise InvalidDocumentError("empty file")
             if len(data) > MAX_FILE_MB * 1e6:
                 raise InvalidDocumentError(f"file larger than {MAX_FILE_MB} MB")
-            if self.pool.doc_exists(collection, doc_id):
+            indexed_version = self.pool.doc_extraction_version(collection, doc_id)
+            if indexed_version is not None and indexed_version >= EXTRACTION_VERSION:
                 res.status = "duplicate"
                 INGEST_DOCS.labels("duplicate").inc()
                 log.info("duplicate document skipped", extra={"file": filename, "doc_id": doc_id[:12], "collection": collection})
@@ -107,19 +122,25 @@ class Ingestor:
                                  "page_start": c.page_start, "page_end": c.page_end, "pages": c.pages,
                                  "section": c.section, "chunk_idx": c.chunk_idx, "n_tokens": c.n_tokens,
                                  "chunk_size": cs, "overlap": ov, "version": version,
+                                 "extraction_version": EXTRACTION_VERSION,
                                  "indexed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
                     ))
             for i in range(0, len(points), UPSERT_BATCH):
                 self.pool.call("upsert", collection_name=collection, points=points[i : i + UPSERT_BATCH], wait=True)
 
+            if indexed_version is not None:  # same PDF, older extraction: drop chunks the new ones did not overwrite
+                self.pool.delete_stale_chunks(collection, doc_id, EXTRACTION_VERSION)
+                log.info("re-extracted document", extra={"file": filename, "doc_id": doc_id[:12],
+                                                         "from_version": indexed_version, "to_version": EXTRACTION_VERSION})
             if prev_doc and prev_doc != doc_id:  # new version of an existing file: retire old points
                 self.pool.delete_doc(collection, prev_doc)
                 res.replaced_doc_id = prev_doc
                 log.info("replaced previous document version", extra={"file": filename, "old_doc_id": prev_doc[:12]})
             self._registry_set(collection, filename, doc_id, version)
 
-            res.status, res.chunks = "indexed", len(points)
-            INGEST_DOCS.labels("indexed").inc()
+            res.status = "reindexed" if indexed_version is not None else "indexed"
+            res.chunks = len(points)
+            INGEST_DOCS.labels(res.status).inc()
             INGEST_CHUNKS.inc(len(points))
             return res
         except InvalidDocumentError as exc:

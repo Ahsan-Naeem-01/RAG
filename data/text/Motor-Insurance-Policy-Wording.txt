@@ -16,7 +16,7 @@ The Company will indemnify the insured against loss of or damage to the Motor Ca
 riot, strike
 flood, hail, wind, hurricane, cyclone, tornado, or typhoon
 earthquake volcanic eruption orother convulsion of nature and
-whilst in transit by air, road rail inland waterway, lift or elevator.
+(h) whilst in transit by air, road rail inland waterway, lift or elevator.
 2. The company shall not be liable to make any payment in respect of (a)consequential loss depreciation wear and tear mechanical or electrical break downs
 failures or breakage (b)damage to tyres and battery unless the Motor Car is damaged at the same time, in such cases the liability of the company is limited to 50
 per cent of the cost of the replacement and (c) loss arising from.theft or.criminal.misappropriations or criminal breach of trust by Insured's Driver or a Known person.
@@ -24,7 +24,8 @@ per cent of the cost of the replacement and (c) loss arising from.theft or.crimi
 removal to the nearest repair ers and of re delivery to the insured but not exceeding in all Rs. 5oo in respect of any one accident.
 4. The insured may authorise the repair of the Motor Car necessitated by damage for which the company may be liable under this policy provided that:-
 (a) the estimated cost of such repair does not exceed Rs.500
-the company is furnished forthwith with a detailed estimate of the cost and
+(b) the company is furnished forthwith with a detailed estimate of the cost and
+(cC) the insured shall give the company every assistance to see that such repairis necessary and the charge reasonable.
 SECTIONII-LIABILITY TOTHIRD PARTIES
 1.The Company will indemnify the Insured in the event of accident caused by or arising out of the use of the Motor Car against all sums in cli ding claimant's cost
 and expenses which the Insured shall become legally liableto payin respect of:
@@ -36,12 +37,13 @@ Company shall notbe liable where such death or injury arises out of and in the c
 Motor Car on the insured's order or with his permission provided that such Driver:
 (a)is not entitled to indemnity under any other Policy.
 (b)shall as though he were the insured observe, fulfil and be subject to the terms exceptions and conditions of this Policy in so far as they can apply.
-4. In terms of and subject to the limitations of the indemnity which is granted by this Section in connection with the Motor Car the Company will indemnify the
+4.In terms of and subject to the limitations of the indemnity which is granted by this Section in connection with the Motor.Car the Company will indemnify the
 Insured whilst personally driving a private Motor Car (but not a Motor Cycle)not belonging to him and not hired to him under a hire purchase agreement.
-5. In the event of the death of any person entitled to indemnity under this policy the Company will in respect of the liability incurred by such person indemnify his
+5.In the event of the death of any person entitled to indemnity under this policy the Company will in respect of the liability incurred by such person indemnify his
 personal representatives in the terms of and subject to the limitations of this policy provided that such personal representatives shall as though they were the insured
 observe, fulfil.and be subject to the terms exceptions and condition of this policy in so far as they can apply.
-6. The Company may at its own option (A)arrange for representation at any Inquest or Fatal Inquiry in respect of any death which may be the subject of indemnity
+6.The Company may at its own option (A)arrange for representation at any Inquest or Fatal Inquiry in respect of any death which may be the subject of indemnity
+under this Section and (B)undertake, the defence of proceedings in any Court of law in respect of any act or alleged offence causing or relating toany event which
 may be the subject of indemnity under this Section.
 SECTIONIILMEDICALEXPENCES
 The Company will pay to the Insured the reasonable medical expenses not exceeding Rs.7oo in.respect of any one accident incurred in
@@ -58,11 +60,11 @@ GENERAL EXCEPTIONS
 The Company shall not be liable under this Policy in respect of
 (1) any accident loss damage and / or liability caused sustained or incurred outside the Geographical Area
 (2) any claim arising out of any contractual liability
-(3) any accident loss damage and / or liability caused sustained or incurred whilst any Motor Car in respect
-of or in connection with which Insurance is granted under this Policy is
-being used otherwisethan-inaccordance with the Limitations as to Useor
+(3) any accident loss damageand/or liability caused sustained or incurred whilst any Motor Car in respect
+of orin connection with which Insurance is granted under this Policy is
+(a)b being used otherwisethan-inaccordance with the Limitations as to Useor
 (b) being driven by any person other than a driver..
-(4) (a)
+(4) (a) any accidental loss ordamage to any property whatsoever orany loss or expense whatsoever resulting or arising
 therefrom orany consequential loss.
 (b)any liability of whatsoever nature
 directly or indirectly caused by or contributed to by or.arising from ionising radiations or contamination by radio-activity from any
@@ -76,7 +78,7 @@ occasioned by contributed to by or traceable to or arising out of or in connecti
 warlike operations (whether before or after declaration of war) civil war, mutiny, civil commotion assuming the proportions of or amounting to a
 popular rising military rising rebellion revolution insurrection military or usurped power or any act of any person acting on behalf of or in
 connection with any organisation with activities directed towards the overthrow by force of the Government de jure or de facto or to the
-influencing of it by terrorism or violence or by any direct or indirect consequences of any of the said occurrences and except under Section li-1 (a)
+influencing of it by terrorism or violence or by any direct or indirect consequences of any of the said occurrences and except under Section ll-1 (a)
 of this Policy whilst the Insured or any person driving with the general knowledge and consent of the Insured is under the influence of intoxicating
 liquor or drugs and in the event of any claim hereunder the insured shall prove that the accident loss damage and/or liability arose independently
 of and was connected with or occasioned by or contributed to by or traceable to any of the said occurrence of any consequence thereof and in.
@@ -109,6 +111,7 @@ event will return to the Insured the premium paid less the pro rata portion ther
 cancelled at any time by the insured on seven day's notice and (provided no claim has arisen during the then current period of insurance) the
 insured shall be entitled to a return of premium less premium at the Company's short period rates for the period the Policy has been in force.
 6.if at the time any claim arises under this Policy there is any other existing insurance covering the same loss damage or liability the Company
+shall not be liable to pay or contribute more than its rateable proportion of any loss damage compensation costs or expenses.Provided always
 that nothing in this condition shall impose on the Company any liability from which but for this. conditions it would have been relieved under
 provision (a)of Section ll-3of this Policy.
 7.If any difference arises as to the amount to be paid under this Policy (Liability being otherwise admitted) such difference shall be referred to
@@ -122,6 +125,7 @@ or complied with byatbeglnsuiregd and the truth of the statements in the said pr
 the Company to makeany payment under this Policy.
 
 ===== PAGE 3 (OCR) =====
+LIMITE
 MOTORINSURANCE(PRIVATECAR)
 LIMITATIONS AS TO USE
 Use onlyfor social domestic and pleasure purposes and forinsured's business.The Policy does not cover use for hire orreward or for organized
@@ -157,7 +161,7 @@ any suchpart shall be limited to:
 the price quoted in the latest catalogue or price list issued by the Manufacturer orhis Agents for the country in which the vehicle is held
 for repair or
 () if no such catalogue or Price list exists the price list obtaining at the manufacturer's works plusthe reasonable cost of transport
-otherwise than by airto the country in which the vehicle is held for repair and any other import duties &/or charges which may be
+otherwise than by airto the country in whichthe vehicle isheld for repair and any other import duties &/or charges whichmay be
 compulsorily incurred
 and(b)thereasonablecostoffitting such parts.
 It is further declared and agreed that if in the event of any claim for loss &/ordamage, the insured's estimate of value stated in the schedule
