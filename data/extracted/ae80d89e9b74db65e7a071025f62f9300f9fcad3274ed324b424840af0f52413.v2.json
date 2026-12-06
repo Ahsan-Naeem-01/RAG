@@ -1,5 +1,11 @@
 {
  "doc_id": "ae80d89e9b74db65e7a071025f62f9300f9fcad3274ed324b424840af0f52413",
+ "extraction_version": 2,
+ "ocr_dpis": [
+  200,
+  300,
+  400
+ ],
  "pages": [
   {
    "page": 1,

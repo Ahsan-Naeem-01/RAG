@@ -68,6 +68,36 @@ class QdrantPool:
         )
         return res.count > 0
 
+    def doc_extraction_version(self, collection: str, doc_id: str) -> int | None:
+        """Extraction version of an indexed document (1 for chunks written before it was recorded); None if absent."""
+        if not self.call("collection_exists", collection):
+            return None
+        points, _ = self.call(
+            "scroll",
+            collection_name=collection,
+            scroll_filter=models.Filter(must=[models.FieldCondition(key="doc_id", match=models.MatchValue(value=doc_id))]),
+            limit=1,
+            with_payload=["extraction_version"],
+            with_vectors=False,
+        )
+        if not points:
+            return None
+        return int((points[0].payload or {}).get("extraction_version", 1))
+
+    def delete_stale_chunks(self, collection: str, doc_id: str, keep_version: int) -> None:
+        """Delete a document's chunks from older extraction versions (after the new ones are written)."""
+        self.call(
+            "delete",
+            collection_name=collection,
+            points_selector=models.FilterSelector(
+                filter=models.Filter(
+                    must=[models.FieldCondition(key="doc_id", match=models.MatchValue(value=doc_id))],
+                    must_not=[models.FieldCondition(key="extraction_version", match=models.MatchValue(value=keep_version))],
+                )
+            ),
+            wait=True,
+        )
+
     def delete_doc(self, collection: str, doc_id: str) -> None:
         self.call(
             "delete",
