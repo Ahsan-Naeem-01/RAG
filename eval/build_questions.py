@@ -257,6 +257,16 @@ Q = [
     ("irrelevant", "Give me a recipe for chicken biryani.", OFFTOPIC, []),
 ]
 
+# The evaluation set used for the experiment grid: the 10 sample queries of the assignment (section 4.1), in that
+# order. The professor set 10 questions as the minimum. Each maps to a verified question above; the PDF's own wording
+# is kept where it differs from the (reworded) verified question.
+SAMPLE10 = ["CC01", "EX01", "SF02", "CC03", "SF01", "XD01", "XD02", "CC02", "UA01", "IR01"]
+SAMPLE10_WORDING = {
+    "CC03": ("What documents are required to submit a motor insurance claim?",
+             "The motor policy does not list specific claim documents (no claim form, police report or bills are named). "
+             "Its conditions instead require the following. "),  # prefix to the verified claim-duties reference
+}
+
 PREFIX = {"simple_factual": "SF", "complex_conditional": "CC", "cross_document": "XD",
           "exclusions_limitations": "EX", "unanswerable": "UA", "irrelevant": "IR"}
 
@@ -289,3 +299,20 @@ if __name__ == "__main__":
         md.append(f"| {r['id']} | {r['category']} | {r['question']} | {r['reference']} | {src} |")
     (here / "questions.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(len(rows), counts)
+
+    by_id = {r["id"]: r for r in rows}
+    sample = []
+    for qid in SAMPLE10:
+        r = dict(by_id[qid])
+        if qid in SAMPLE10_WORDING:
+            q, prefix = SAMPLE10_WORDING[qid]
+            r["question"], r["reference"] = q, prefix + r["reference"]
+        sample.append(r)
+    (here / "questions_sample10.jsonl").write_text(
+        "\n".join(json.dumps(r, ensure_ascii=False) for r in sample) + "\n", encoding="utf-8")
+    md = ["# Evaluation questions (assignment sample queries, section 4.1)", "",
+          "The 10 questions used for the experiment grid; references come from the verified set (questions.md).", "",
+          "| ID | Category | Question | Reference answer |", "|---|---|---|---|"]
+    md += [f"| {r['id']} | {r['category']} | {r['question']} | {r['reference']} |" for r in sample]
+    (here / "questions_sample10.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print("sample10:", [r["id"] for r in sample], "answerable:", sum(r["answerable"] for r in sample))

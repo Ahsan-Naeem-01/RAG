@@ -139,7 +139,8 @@ def summarize(name: str, cfg: dict, rows: list[dict], scores: pd.DataFrame | Non
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--questions", default=str(HERE / "questions.jsonl"))
+    # default: the assignment's 10 sample queries (professor's minimum); the full verified set is questions.jsonl
+    ap.add_argument("--questions", default=str(HERE / "questions_sample10.jsonl"))
     ap.add_argument("--experiments", default=str(HERE / "experiments.yaml"))
     ap.add_argument("--configs", default="", help="comma-separated subset of config names")
     ap.add_argument("--limit", type=int, default=0, help="first N questions only (smoke test)")

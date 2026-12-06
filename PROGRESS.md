@@ -42,7 +42,8 @@
   - Re-ingested: 5/5 `reindexed`, 65 chunks, 0 stale, second scan all `duplicate`. Answers (`eval/results/answers_20261206_214138.jsonl`, verified question set): EX07 and XD05 now include polo/steeplechasing/football; CC03 (reworded) answered; only SF05, SF07, SF14 declined (chunk size, see above).
   - Port 8080: `remotegallery.exe` is running on the host again, so the gateway container could not publish 8080 when recreated. Re-ingest and eval were run inside the Docker network (`RAG_API_URL=http://gateway:8080`).
 - [x] Gateway host port is now `GATEWAY_PORT` (default **8081**; still 8080 inside the network) because port 8080 on this machine is used by another program. Scripts, CI and docs use `localhost:8081`; Swagger at http://localhost:8081/docs.
-- [ ] `scripts/build_collections` → evaluator full grid → `eval/plot_results.py`
+- [x] Grid dataset (2026-12-07): the professor set 10 questions as the minimum, so the grid uses the assignment's 10 sample queries (section 4.1): `eval/questions_sample10.jsonl/.md`, built from the verified set (CC01, EX01, SF02, CC03 with the PDF's original wording, SF01, XD01, XD02, CC02, UA01, IR01; 8 answerable). `run_ragas.py` defaults to it. Judge calls ≈ 91 × 8 = 728 for the 8-config grid (~$0.80).
+- [ ] `scripts/build_collections` → evaluator full grid → `eval/plot_results.py` (a build of the extra collections was started and interrupted: check which exist first)
 - [ ] `loadtest/run_matrix.py --mode mock`, then a small real run; record Groq rate limits
 - [ ] `faults/run_faults.py`
 - [ ] Fill in the `docs/report.md` TODOs, screenshots, live URL (Cloudflare Tunnel or VM), push to GitHub
