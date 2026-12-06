@@ -89,4 +89,4 @@ tests/                      # pytest unit tests (chunking, dedupe, abstention, p
 
 ## Verification
 - Part A: `pytest` passes; `docker compose config` validates once Docker exists; chunking script prints sensible chunks per PDF.
-- Part B: `curl localhost:8080/query` returns cited answer; Bitcoin/spacecraft → abstain; `docker compose up --scale query-api=4` shows traffic spread in Grafana; killing `qdrant-2` keeps queries working; Ragas + Locust results files and plots produced.
+- Part B: `curl localhost:8081/query` returns cited answer; Bitcoin/spacecraft → abstain; `docker compose up --scale query-api=4` shows traffic spread in Grafana; killing `qdrant-2` keeps queries working; Ragas + Locust results files and plots produced.

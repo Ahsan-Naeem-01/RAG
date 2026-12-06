@@ -18,7 +18,7 @@ from pathlib import Path
 import httpx
 
 HERE = Path(__file__).resolve().parent
-API = os.getenv("RAG_API_URL", "http://localhost:8080")
+API = os.getenv("RAG_API_URL", "http://localhost:8081")
 
 
 def ask(client: httpx.Client, q: str, retries: int = 5) -> tuple[int, dict]:
