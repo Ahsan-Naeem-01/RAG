@@ -1,0 +1,9 @@
+config,collection,top_k,rerank,n,errors,abstention_accuracy,unanswerable_abstain,irrelevant_abstain,false_abstention_rate,avg_latency_s,p95_latency_s,avg_prompt_tokens,total_cost_usd,judge_calls,judge_prompt_tokens,judge_completion_tokens,judge_cost_usd,faithfulness,answer_relevancy,context_precision,context_recall,answer_correctness
+baseline,policies_c512_o10,5,False,10,0,1.0,1,1,0.0,2.434,4.233,2182.7,0.002951,96,165989,42954,0.1351,0.987,0.521,0.601,0.618,0.559
+chunk256,policies_c256_o10,5,False,10,0,1.0,1,1,0.0,1.745,2.613,1405.5,0.001923,96,128404,38621,0.1132,0.915,0.496,0.539,0.639,0.583
+chunk1024,policies_c1024_o10,5,False,10,0,1.0,1,1,0.0,1.958,2.995,2149.7,0.00291,93,215049,39532,0.1493,0.91,0.419,0.737,0.765,0.534
+overlap0,policies_c512_o0,5,False,10,0,1.0,1,1,0.0,1.685,2.408,2199.1,0.002802,96,161915,37194,0.1243,0.926,0.529,0.583,0.516,0.593
+overlap20,policies_c512_o20,5,False,10,0,1.0,1,1,0.0,2.381,3.189,2193.6,0.002878,96,164219,42672,0.134,0.904,0.4,0.702,0.656,0.574
+topk3,policies_c512_o10,3,False,10,0,1.0,1,1,0.0,1.646,2.187,1702.7,0.002251,80,121361,37003,0.1077,0.915,0.51,0.635,0.433,0.568
+topk10,policies_c512_o10,10,False,10,0,1.0,1,1,0.0,1.87,2.715,2182.7,0.002838,130,254927,42469,0.1699,0.975,0.621,0.594,0.788,0.589
+rerank,policies_c512_o10,5,True,10,1,1.0,1,1,0.125,37.887,55.485,1931.0,0.002521,84,144096,37177,0.1171,0.703,0.479,0.664,0.683,0.506

@@ -86,7 +86,7 @@ docker compose --profile tools run --rm evaluator --configs baseline --limit 10 
 docker compose --profile tools run --rm evaluator                                 # full grid (eval/experiments.yaml)
 python eval/plot_results.py
 ```
-The evaluation set is in [eval/questions.md](eval/questions.md) (56 questions with reference answers and page sources) and is generated from `eval/build_questions.py`. Abstention is scored separately for the unanswerable and irrelevant categories.
+The experiment grid uses the assignment's 10 sample queries ([eval/questions_sample10.md](eval/questions_sample10.md); the professor set 10 as the minimum). A larger verified set of 56 questions with reference answers and page sources is in [eval/questions.md](eval/questions.md) (`run_ragas.py --questions eval/questions.jsonl`). Both are generated from `eval/build_questions.py`; verification details are in `eval/verification.json`. Abstention is scored separately for the unanswerable and irrelevant categories.
 
 ## Load testing
 ```bash
