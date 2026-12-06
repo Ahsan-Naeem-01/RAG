@@ -1,7 +1,9 @@
 """Source of truth for the evaluation set -> writes eval/questions.jsonl and eval/questions.md.
 
 Reference answers were drafted from the extracted policy text (data/text/*.txt) with page references.
-`verified` must be flipped to True by a human after checking each answer against the PDF.
+Each question was then checked against the PDFs (eval/verification.json: verdict, issues, evidence per question).
+Corrections recorded there (question / reference / sources / category) are applied on top of Q below, and every
+question listed there is written with verified=True and verified_by.
 Categories: simple_factual (16), complex_conditional (11), cross_document (10),
 exclusions_limitations (7), unanswerable (6), irrelevant (6)  -> 56 questions.
 """
@@ -260,15 +262,27 @@ PREFIX = {"simple_factual": "SF", "complex_conditional": "CC", "cross_document":
 
 if __name__ == "__main__":
     here = Path(__file__).parent
+    ver_path = here / "verification.json"
+    ver = json.loads(ver_path.read_text(encoding="utf-8")) if ver_path.exists() else {"questions": {}}
     counts: dict[str, int] = {}
     rows = []
     for cat, q, ref, src in Q:
         counts[cat] = counts.get(cat, 0) + 1
-        rows.append({"id": f"{PREFIX[cat]}{counts[cat]:02d}", "category": cat, "question": q, "reference": ref,
-                     "sources": src, "answerable": cat not in ("unanswerable", "irrelevant"), "verified": False})
+        qid = f"{PREFIX[cat]}{counts[cat]:02d}"  # ids come from the original order, so corrections keep them stable
+        v = ver["questions"].get(qid)
+        if v:
+            q, ref, src = v.get("question") or q, v.get("reference") or ref, v.get("sources") or src
+            cat = v.get("category") or cat
+        rows.append({"id": qid, "category": cat, "question": q, "reference": ref, "sources": src,
+                     "answerable": cat not in ("unanswerable", "irrelevant"), "verified": bool(v),
+                     "verified_by": ver.get("verified_by") if v else None})
+    counts = {}
+    for r in rows:
+        counts[r["category"]] = counts.get(r["category"], 0) + 1
     (here / "questions.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
 
     md = ["# Evaluation questions", "", f"Total: {len(rows)} — " + ", ".join(f"{k}: {v}" for k, v in counts.items()), "",
+          f"Verified against the PDFs: {sum(r['verified'] for r in rows)}/{len(rows)} (details: verification.json)", "",
           "| ID | Category | Question | Reference answer | Sources |", "|---|---|---|---|---|"]
     for r in rows:
         src = "; ".join(f"{s['file'].split('-Policy')[0].replace('Policy-Wording-ScheduleEx.-Countries.pdf', 'International-Travel')} p.{','.join(map(str, s['pages']))}" for s in r["sources"]) or "—"
