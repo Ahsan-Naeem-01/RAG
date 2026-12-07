@@ -83,9 +83,29 @@ def _search(collection: str, vector: list[float], limit: int, policy_type: str |
                      with_payload=True, query_filter=flt).points
 
 
+_known_collections: set[str] = set()
+
+
+async def _check_collection(name: str) -> None:
+    """404 for a collection that doesn't exist. Refreshes the cached list on a miss, so new
+    collections are picked up; if Qdrant can't be listed, let the search itself report the outage."""
+    if name in _known_collections:
+        return
+    try:
+        res = await run_in_threadpool(pool.call, "get_collections")
+    except Exception:
+        return
+    _known_collections.clear()
+    _known_collections.update(c.name for c in res.collections)
+    if name not in _known_collections:
+        log.warning("unknown collection", extra={"collection": name})
+        raise HTTPException(404, f"unknown collection '{name}'; available: {', '.join(sorted(_known_collections))}")
+
+
 @app.post("/retrieve", response_model=RetrieveResponse)
 async def retrieve(req: RetrieveRequest) -> RetrieveResponse:
     collection = req.collection or S.collection_name()
+    await _check_collection(collection)
     top_k = req.top_k or S.top_k
     do_rerank = S.rerank if req.rerank is None else req.rerank
     timings: dict[str, float] = {}

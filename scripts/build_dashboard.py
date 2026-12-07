@@ -68,7 +68,7 @@ panel("Latency P50 / P95 / P99", [
     (f"histogram_quantile({q}, sum by (le) (rate(rag_request_latency_seconds_bucket[1m])))", f"P{int(q*100)}")
     for q in (0.5, 0.95, 0.99)], unit="s")
 panel("Error rate", [("sum(rate(rag_requests_total{status=~\"error|rejected\"}[1m])) / clamp_min(sum(rate(rag_requests_total[1m])),1e-9)", "error %")],
-      unit="percentunit")
+      unit="percentunit", extra={"fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1}, "overrides": []}})
 panel("Abstention rate", [("sum(rate(rag_requests_total{status=\"abstain\"}[5m])) / clamp_min(sum(rate(rag_requests_total[5m])),1e-9)", "abstain %"),
                           ("sum by (reason) (rate(rag_abstentions_total[5m]))", "{{reason}} /s")], unit="short")
 panel("Cache hit ratio", [("sum(rate(rag_cache_total{result=\"hit\"}[5m])) / clamp_min(sum(rate(rag_cache_total[5m])),1e-9)", "hit ratio")],
@@ -121,3 +121,16 @@ out = os.path.join(os.path.dirname(__file__), "..", "monitoring", "grafana", "da
 with open(out, "w") as fh:
     json.dump(dash, fh, indent=1)
 print("wrote", os.path.normpath(out), len(panels), "panels")
+
+# Grafana Cloud copy (imported by hand or by scripts/grafana_cloud_import.py): same panels, pointed at
+# the stack's default datasources, and a longer default range so the public link shows recent runs.
+CLOUD_PROM = os.environ.get("GC_PROM_DS_UID", "grafanacloud-prom")
+CLOUD_LOKI = os.environ.get("GC_LOKI_DS_UID", "grafanacloud-logs")
+txt = json.dumps(dash).replace('"uid": "prometheus"', f'"uid": "{CLOUD_PROM}"').replace('"uid": "loki"', f'"uid": "{CLOUD_LOKI}"')
+cloud = json.loads(txt)
+cloud.update({"refresh": "1m", "time": {"from": "now-24h", "to": "now"}})
+out = os.path.join(os.path.dirname(__file__), "..", "monitoring", "grafana", "cloud", "rag-overview.cloud.json")
+os.makedirs(os.path.dirname(out), exist_ok=True)
+with open(out, "w") as fh:
+    json.dump(cloud, fh, indent=1)
+print("wrote", os.path.normpath(out), f"(datasources {CLOUD_PROM}, {CLOUD_LOKI})")

@@ -192,6 +192,11 @@ async def query(req: QueryRequest):
     try:
         return await _answer(req)
     except ServiceError as exc:
+        if 400 <= exc.status < 500 and exc.status != 429:
+            # the request itself is wrong (e.g. unknown collection): say why, don't count it as an outage
+            REQUESTS.labels("bad_request").inc()
+            log.warning("bad request", extra={"failed_service": exc.service, "error": str(exc)[:300]})
+            raise HTTPException(400, exc.detail or f"{exc.service} rejected the request")
         REQUESTS.labels("error").inc()
         log.error("query failed", extra={"failed_service": exc.service, "error": str(exc)[:300]})
         raise HTTPException(exc.status if exc.status in (429, 503) else 502,

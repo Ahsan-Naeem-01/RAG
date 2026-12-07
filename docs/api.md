@@ -38,7 +38,7 @@ Response `200`
 ```
 Abstention (no relevant context, or the question is off-topic): `abstained: true`, `abstain_reason` is one of `no_results | low_score | llm_insufficient_context`, and `citations: []`.
 
-Errors: `429` rate limited · `503` busy (backpressure; honour `Retry-After`) or an upstream service/LLM is unavailable · `502` upstream error · `422` invalid input.
+Errors: `400` bad request, with the reason in `detail` (e.g. `unknown collection 'x'; available: ...`; not retried, not counted as an error in the SLO metrics) · `429` rate limited · `503` busy (backpressure; honour `Retry-After`) or an upstream service/LLM is unavailable · `502` upstream error · `422` invalid input.
 
 ## GET /health · GET /ready
 `/health` is the liveness check for the replica that answers. `/ready` checks that retrieval, generation and embedding are reachable (returns `503` if any is down).
