@@ -1,6 +1,12 @@
 {
   "source": "https://ublinsurers.com/media/policy-wordings",
   "snapshot_date": "2026-12-01",
+  "extraction_version": 2,
+  "ocr_dpis": [
+    200,
+    300,
+    400
+  ],
   "documents": [
     {
       "file": "Domestic-Air-Travel-Policy-Wording.pdf",
@@ -18,7 +24,7 @@
       "pages": 14,
       "ocr_pages": 14,
       "bytes": 2401417,
-      "chars": 32586
+      "chars": 32680
     },
     {
       "file": "Motor-Insurance-Policy-Wording.pdf",
@@ -27,7 +33,7 @@
       "pages": 3,
       "ocr_pages": 3,
       "bytes": 1072513,
-      "chars": 16356
+      "chars": 16900
     },
     {
       "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
@@ -36,7 +42,7 @@
       "pages": 3,
       "ocr_pages": 3,
       "bytes": 546289,
-      "chars": 8425
+      "chars": 9019
     },
     {
       "file": "Policy-Wording-ScheduleEx.-Countries.pdf",

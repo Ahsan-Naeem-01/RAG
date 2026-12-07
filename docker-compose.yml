@@ -92,6 +92,7 @@ services:
     environment:
       <<: *common_env
       SERVICE_NAME: embedding
+      HF_HUB_OFFLINE: "1"   # model is baked into the image; never hit HuggingFace at runtime
       EMBED_THREADS: ${EMBED_THREADS:-2}
     restart: unless-stopped
     deploy:
@@ -107,6 +108,7 @@ services:
     environment:
       <<: *common_env
       SERVICE_NAME: retrieval
+      HF_HUB_OFFLINE: "1"   # reranker is baked into the image; never hit HuggingFace at runtime
     restart: unless-stopped
     depends_on:
       qdrant-1: { condition: service_healthy }
@@ -167,7 +169,7 @@ services:
   gateway:
     image: nginx:1.27-alpine
     restart: unless-stopped
-    ports: ["8080:8080"]
+    ports: ["${GATEWAY_PORT:-8081}:8080"]   # host port configurable; 8080 inside the network
     volumes: [./gateway/nginx.conf:/etc/nginx/nginx.conf:ro]
     depends_on:
       query-api: { condition: service_healthy }

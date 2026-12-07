@@ -12,7 +12,7 @@ flowchart LR
   end
 
   subgraph Online["Online pipeline — query"]
-    U([User]) --> GW[nginx gateway :8080<br/>LB, rate limit, request-id]
+    U([User]) --> GW[nginx gateway :8081 host / :8080 in network<br/>LB, rate limit, request-id]
     GW --> QA[query-api ×N<br/>orchestrator, cache, backpressure]
     QA <-- exact cache --> RC[(Redis)]
     QA -- POST /retrieve --> RET[retrieval ×N<br/>+ optional reranker]
@@ -52,7 +52,7 @@ flowchart LR
 ## Offline flow
 - Each `doc_id` is the `sha256` of the file bytes. If any point with that `doc_id` already exists, the upload is a **duplicate and is skipped**. Point ids are `uuid5(doc_id, chunk_idx)`, so a retried job overwrites points instead of duplicating them.
 - **Versioning:** a Redis registry maps `file → doc_id`. When a file is re-uploaded with changed content, the new version is indexed first, and only then are the old version's points deleted. The collection stays queryable throughout.
-- **Scanned PDFs** (the Home, Motor and Personal Accident wordings are images) are OCR'd with RapidOCR (ONNX). The extracted text is cached per `doc_id`, so OCR runs once and is reused by every chunking experiment.
+- **Scanned PDFs** (the Home, Motor and Personal Accident wordings are images) are OCR'd with RapidOCR (ONNX). RapidOCR's detector skips different whole lines at different resolutions, so each scanned page is OCR'd at 200, 300 and 400 DPI and the text boxes are fused (duplicates of the same region removed, reading order rebuilt). The extracted text is cached per `doc_id` and `EXTRACTION_VERSION` (`<doc_id>.v<N>.json`), so OCR runs once and is reused by every chunking experiment. Chunks record their extraction version; when it is bumped, ingestion re-indexes the same PDF (status `reindexed`) instead of skipping it as a duplicate, writing new chunks before deleting stale ones.
 - **Chunking** is token-accurate (bge tokenizer) and structure-aware: it tracks section headings and page spans. Every chunk gets a policy/section header before embedding.
 - Ingestion runs in separate containers with their own resource limits and writes to Qdrant with `wait=true`. Queries keep being served while documents are indexed.
 
