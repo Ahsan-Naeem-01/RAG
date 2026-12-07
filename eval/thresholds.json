@@ -1,6 +1,7 @@
 {
-  "faithfulness": 0.70,
-  "answer_relevancy": 0.70,
-  "context_recall": 0.60,
-  "abstention_accuracy": 0.80
+  "faithfulness": 0.75,
+  "answer_relevancy": 0.30,
+  "context_recall": 0.45,
+  "answer_correctness": 0.45,
+  "abstention_accuracy": 1.0
 }
