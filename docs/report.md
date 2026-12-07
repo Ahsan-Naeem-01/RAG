@@ -157,7 +157,26 @@ Notes: the duplicate upload was of a PDF already indexed by the initial scan, wh
 - **cAdvisor** had to be upgraded to v0.57.0: v0.49.1 cannot read Docker 29's containerd image store and saw no containers.
 - **Logs:** JSON lines with timestamp, service, level, request ID, timings, document IDs and errors. One request ID can be followed through gateway → query-api → embedding → retrieval → generation in Loki. API keys are redacted, and none appeared in the logs.
 - **Alerts** (Prometheus → Alertmanager): HighP95Latency, HighErrorRate, ServiceDown, NoHealthyReplicas, LLMApiFailures, IngestionFailures. Each was triggered on purpose (`faults/alert_test.py`). Time to firing in Alertmanager: NoHealthyReplicas 32 s, ServiceDown 74 s, HighP95Latency 136 s, LLMApiFailures 178 s, HighErrorRate 178 s, IngestionFailures 20 s. The last needed a fix: a new counter series starts at 1, so `increase()` reported 0.
-- **Screenshots:** **[TODO: `docs/screenshots/`: Grafana overview, resources, Loki, Alertmanager firing, Qdrant cluster]**
+- **Screenshots** (`docs/screenshots/`, taken 2026-12-07 during a 4-minute run of 420 real queries with 3 clients, 0 errors; every third request allowed to use the cache):
+
+![Grafana: query traffic, SLOs and pipeline stages](screenshots/grafana_overview.png)
+*Throughput, latency percentiles, error, abstention and cache-hit rates, stage latency, and requests spread evenly across the 2 replicas of each service.*
+
+![Grafana: LLM usage, cost and container resources](screenshots/grafana_llm_resources.png)
+*Tokens, estimated cost and LLM latency (gpt-6-luna), and per-service CPU and memory from cAdvisor. The cost counter is cumulative since the generation containers last started.*
+
+![Grafana: Qdrant and offline ingestion](screenshots/grafana_qdrant_ingestion.png)
+*Vectors per Qdrant node, REST latency and memory; ingestion documents by status and failures.*
+
+![Loki: structured query-api logs](screenshots/loki_query_api_logs.png)
+*JSON log lines with `request_id`, outcome (answered, or abstained with a reason) and retrieved document IDs.*
+
+![Prometheus alert rules](screenshots/prometheus_alerts.png)
+![Alertmanager: ServiceDown firing](screenshots/alertmanager_firing.png)
+*`qdrant-3` was stopped on purpose: ServiceDown fired and reached Alertmanager; HighP95Latency was pending at the same time because of real-LLM latency. The node was restarted afterwards.*
+
+![Qdrant cluster state](screenshots/qdrant_cluster.png)
+*Rendered from the live `/cluster` and `/collections/<name>/cluster` API responses after qdrant-3 rejoined: 3 peers, and every collection has 3 shards with 2 active replicas each on different nodes.*
 - **Live URL:** **[TODO]**
 
 ## 10. Bonus features implemented

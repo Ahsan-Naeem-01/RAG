@@ -68,7 +68,7 @@ panel("Latency P50 / P95 / P99", [
     (f"histogram_quantile({q}, sum by (le) (rate(rag_request_latency_seconds_bucket[1m])))", f"P{int(q*100)}")
     for q in (0.5, 0.95, 0.99)], unit="s")
 panel("Error rate", [("sum(rate(rag_requests_total{status=~\"error|rejected\"}[1m])) / clamp_min(sum(rate(rag_requests_total[1m])),1e-9)", "error %")],
-      unit="percentunit")
+      unit="percentunit", extra={"fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1}, "overrides": []}})
 panel("Abstention rate", [("sum(rate(rag_requests_total{status=\"abstain\"}[5m])) / clamp_min(sum(rate(rag_requests_total[5m])),1e-9)", "abstain %"),
                           ("sum by (reason) (rate(rag_abstentions_total[5m]))", "{{reason}} /s")], unit="short")
 panel("Cache hit ratio", [("sum(rate(rag_cache_total{result=\"hit\"}[5m])) / clamp_min(sum(rate(rag_cache_total[5m])),1e-9)", "hit ratio")],
