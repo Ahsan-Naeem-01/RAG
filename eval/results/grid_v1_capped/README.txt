@@ -1,0 +1,1 @@
+First grid run (2026-12-06): INVALID for top_k/chunk-size comparisons. The prompt capped excerpts at 12,000 chars, so the LLM saw 4 of 5 chunks (baseline), 2 of ~5 (chunk1024), 4 of ~9 (topk10); the reranker failed to load offline (HTTP 503s). Kept for the record; superseded by the re-run.

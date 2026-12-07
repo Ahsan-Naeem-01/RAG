@@ -53,19 +53,19 @@ docker compose ps             # all services healthy
 ```
 Index the dataset (offline pipeline, asynchronous via the Redis queue and workers):
 ```bash
-curl -X POST localhost:8080/ingest/scan
-curl localhost:8080/ingest/jobs        # status per file: indexed | duplicate | failed
+curl -X POST localhost:8081/ingest/scan
+curl localhost:8081/ingest/jobs        # status per file: indexed | duplicate | failed
 ```
 Ask a question:
 ```bash
-curl -s localhost:8080/query -H "content-type: application/json" \
+curl -s localhost:8081/query -H "content-type: application/json" \
   -d '{"question":"Does motor insurance cover damage caused by flooding?"}'
 ```
-PowerShell: `Invoke-RestMethod localhost:8080/query -Method Post -ContentType application/json -Body '{"question":"Does motor insurance cover flood damage?"}'`
+PowerShell: `Invoke-RestMethod localhost:8081/query -Method Post -ContentType application/json -Body '{"question":"Does motor insurance cover flood damage?"}'`
 
 | URL | What |
 |---|---|
-| http://localhost:8080/docs | Query API (Swagger) |
+| http://localhost:8081/docs | Query API (Swagger) |
 | http://localhost:3000 | Grafana, dashboard "Insurance RAG — Overview" (anonymous viewer enabled) |
 | http://localhost:9090 | Prometheus (targets, alert rules) |
 | http://localhost:9093 | Alertmanager |
@@ -86,7 +86,7 @@ docker compose --profile tools run --rm evaluator --configs baseline --limit 10 
 docker compose --profile tools run --rm evaluator                                 # full grid (eval/experiments.yaml)
 python eval/plot_results.py
 ```
-The evaluation set is in [eval/questions.md](eval/questions.md) (56 questions with reference answers and page sources) and is generated from `eval/build_questions.py`. Abstention is scored separately for the unanswerable and irrelevant categories.
+The experiment grid uses the assignment's 10 sample queries ([eval/questions_sample10.md](eval/questions_sample10.md); the professor set 10 as the minimum). A larger verified set of 56 questions with reference answers and page sources is in [eval/questions.md](eval/questions.md) (`run_ragas.py --questions eval/questions.jsonl`). Both are generated from `eval/build_questions.py`; verification details are in `eval/verification.json`. Abstention is scored separately for the unanswerable and irrelevant categories.
 
 ## Load testing
 ```bash
@@ -112,4 +112,4 @@ pytest -q tests
 - Grafana anonymous access is read-only (Viewer role).
 
 ## Dataset
-UBL Insurers policy wordings, downloaded from https://ublinsurers.com/media/policy-wordings. The snapshot date and SHA-256 of each file are recorded in [data/manifest.json](data/manifest.json). Home, Motor and Personal Accident are **scanned PDFs**, so their text comes from OCR (RapidOCR); the extracted text is cached in `data/extracted/`.
+UBL Insurers policy wordings, downloaded from https://ublinsurers.com/media/policy-wordings. The snapshot date and SHA-256 of each file are recorded in [data/manifest.json](data/manifest.json). Home, Motor and Personal Accident are **scanned PDFs**, so their text comes from OCR (RapidOCR); the extracted text is cached in `data/extracted/` (fused 200/300/400 DPI OCR, `EXTRACTION_VERSION` 2; regenerate with `python scripts/extract_text.py`).

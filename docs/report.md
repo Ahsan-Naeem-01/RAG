@@ -25,7 +25,8 @@ Parsing, OCR cache, cleaning, structure-aware token chunking, embedding, upsert.
 Gateway → query-api (cache, backpressure) → retrieval (embedding, Qdrant failover, optional rerank) → abstention gate → generation (prompt with numbered excerpts, citations, bounded retries) → response with citations and per-stage timings.
 
 ## 6. Evaluation
-- 56 questions: 16 simple factual, 11 complex/conditional, 10 cross-document, 7 exclusions, 6 unanswerable, 6 irrelevant. Each has a reference answer and page sources (`eval/questions.md`).
+- Grid dataset: the assignment's 10 sample queries (`eval/questions_sample10.md`; 10 is the professor's minimum): 8 answerable, 1 unanswerable (spacecraft), 1 irrelevant (Bitcoin). References are verified against the PDFs.
+- Also available: 56 verified questions (16 simple factual, 11 complex/conditional, 10 cross-document, 7 exclusions, 6 unanswerable, 6 irrelevant), each with a reference answer and page sources (`eval/questions.md`, `eval/verification.json`).
 - Metrics: Ragas faithfulness, answer relevancy, context precision (with reference), context recall, and answer correctness. Latency comes from the API's own timing data. Abstention accuracy is reported separately.
 - Judge LLM: **[TODO]** (model, provider, rate-limit notes).
 

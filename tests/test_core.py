@@ -204,3 +204,40 @@ def test_detected_types_exist_in_the_index():
     indexed = set(POLICY_TYPES.values())
     for q in ("motor", "home", "personal accident", "domestic", "international"):
         assert mentioned_policies(q) <= indexed
+
+
+# ---------------------------------------------------------------- multi-resolution OCR fusion
+from ragcommon.parsing import EXTRACTION_VERSION, _assemble_lines, _Box, _fuse_boxes, cache_filename  # noqa: E402
+
+
+def _b(y, text, x0=100, x1=570, score=0.9, h=10):
+    return _Box(x0, y, x1, y + h, score, text)
+
+
+def test_fusion_keeps_a_line_only_one_pass_found():
+    pass_a = [_b(250, "carrying aircraft"), _b(272, "of ropes or guides")]           # missed the polo line
+    pass_b = [_b(250, "carrying aircraft"), _b(261, "polo, steeplechasing"), _b(272, "of ropes or guides")]
+    text = _assemble_lines(_fuse_boxes([pass_a, pass_b]))
+    assert text.splitlines() == ["carrying aircraft", "polo, steeplechasing", "of ropes or guides"]
+
+
+def test_fusion_drops_duplicates_and_prefers_the_wider_box():
+    full = _b(100, "full line text here", x0=100, x1=570, score=0.85)
+    left = _b(101, "full line", x0=100, x1=300, score=0.97)  # same region, only half the line
+    assert [b.text for b in _fuse_boxes([[left], [full]])] == ["full line text here"]
+
+
+def test_fusion_keeps_two_halves_of_a_split_line():
+    left, right = _b(100, "left half", x0=100, x1=300), _b(100, "right half", x0=320, x1=570)
+    assert _assemble_lines(_fuse_boxes([[left, right]])) == "left half right half"
+
+
+def test_tall_merged_box_does_not_hide_separate_lines():
+    merged = _Box(100, 100, 570, 122, 0.95, "line one")         # two lines detected as one box, one recognised
+    one, two = _b(100, "line one"), _b(112, "line two")
+    lines = _assemble_lines(_fuse_boxes([[merged], [one, two], [_b(300, "x y z")]])).splitlines()
+    assert "line one" in lines and "line two" in lines
+
+
+def test_cache_filename_carries_extraction_version():
+    assert cache_filename("abc") == f"abc.v{EXTRACTION_VERSION}.json"

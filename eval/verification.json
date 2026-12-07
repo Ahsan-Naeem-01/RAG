@@ -1,0 +1,1565 @@
+{
+ "_about": "Verification of every eval question against the source PDFs (2026-12-07), done by three Claude subagents at high reasoning effort at the user's request, reviewed by the main session (EX07 and CC02 checked against the page images). build_questions.py applies the non-null question / reference / sources / category fields and marks each listed question verified.",
+ "verified_by": "claude-subagents (high effort), reviewed",
+ "questions": {
+  "SF01": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "The Company will indemnify the insured against loss of or damage to the Motor Car and / or its accessories whilst thereon by ... (f) flood, hail, wind, hurricane, cyclone, tornado, or typhoon"
+    }
+   ]
+  },
+  "SF02": {
+   "verdict": "minor_fix",
+   "confidence": "high",
+   "issues": "All claims are supported, but (1) the transport/repatriation benefit (item 18) is on page 7, which is missing from sources; (2) the COVID-19 statement omits the cap stated on page 3: COVID cover is included in the sum insured but limited to US$ 2,500 unless additional premium is paid. Wording otherwise faithful ('Usual Country of Residence' = Pakistan per page 1).",
+   "question": null,
+   "reference": "Yes. If the insured falls ill or is injured outside Pakistan (the usual country of residence), the international policy pays the usual, customary, necessary and reasonable costs of hospitalisation, surgery, medical fees and pharmaceutical products prescribed by the attending doctor, subject to the limit and deductible of the selected schedule. It also covers transfer or repatriation to a properly equipped health centre or to Pakistan after an accident or sudden illness, emergency medical evacuation, emergency dental care (treatment of pain, infection and removal of the affected tooth), and necessary hospital expenses for COVID-19, which are included in the sum insured but limited to US$ 2,500 unless additional premium is paid.",
+   "sources": [
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "pages": [
+      2,
+      3,
+      7,
+      12
+     ]
+    }
+   ],
+   "category": null,
+   "evidence": [
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 2,
+     "quote": "In the event of illness or injury of the insured occurring outside the Usual Country of Residence, The Company will meet the usual, customary, necessary and reasonable costs of hospitalization"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 3,
+     "quote": "Coverage for \"Coronavirus - Covid -19 would be included in actual sum insured but limited to US$ 2,500"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 3,
+     "quote": "Emergency Dental Care ... This coverage is restricted to the treatment of pain, infection and removal of the tooth affected."
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 7,
+     "quote": "In the event of an accident or sudden illness, the Company will take charge the costs of transferring or repatriating the Insured to a properly equipped health centre"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 12,
+     "quote": "21) Emergency Medical Evacuation ... In the event of an accident or sudden illness, that is not pre-existing and which is acute"
+    }
+   ]
+  },
+  "SF03": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "The maximum duration of anyone Covered Trip must not exceed 7 days"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "As per purchased insurance programme up to a maximum of 7 consecutive days within the Pakistan territory"
+    }
+   ]
+  },
+  "SF04": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 3,
+     "quote": "Maximum Insured Age: 65 years"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 10,
+     "quote": "6 months and maximum age shall be sixty five (65) years."
+    }
+   ]
+  },
+  "SF05": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "Geographical coverage: Pakistan except the city of residence"
+    }
+   ]
+  },
+  "SF06": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 9,
+     "quote": "The Company shall compensate the insured for the loss of mentioned personal documents forcibly snatch whilst on a Trip during the policy period but not exceeding the PKR 1,000/-"
+    }
+   ]
+  },
+  "SF07": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 1,
+     "quote": "As per purchased insurance programme up to a maximum of (62 or 92 consecutive days) abroad"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 2,
+     "quote": "The maximum duration of anyone Covered Trip must not exceed 62 days or 92 days"
+    }
+   ]
+  },
+  "SF08": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 3,
+     "quote": "the Company will advance funds on behalf of an Insured up to USD 1,000."
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 3,
+     "quote": "The Insured will be required to repay any sum advanced in within 45 days. The Assistance Company will require valid counter guarantee or deposit prior to any fund advance"
+    }
+   ]
+  },
+  "SF09": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 6,
+     "quote": "the Company will take charge of the expenses of the replacements necessary for obtaining a new passport or equivalent consular document."
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 6,
+     "quote": "The maximum limit of the expenses for this benefit will be USD 300."
+    }
+   ]
+  },
+  "SF10": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 13,
+     "quote": "each and every loss under the Policy caused by Earthquake (other than loss or damage by Fire so caused) shall be subject to a deductible of Rs.15,000/-"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 13,
+     "quote": "N.B. This clause is not applicable to goods and/or materials stored or lying in the open."
+    }
+   ]
+  },
+  "SF11": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 14,
+     "quote": "A. Hail, Snow, Wind, Hurricane, Cyclone, Tornado or Typhoon; and/or B. Rain ... and/or C. Flood"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 14,
+     "quote": "each and every loss under the above mentioned perils shall be subject to a deductible of Rs. 25,000/-"
+    }
+   ]
+  },
+  "SF12": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 3,
+     "quote": "following rates of depreciation will be applied on all replacements, including glass and plastic items. The charge of depreciation is from year of manufacturing of vehicle"
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 3,
+     "quote": "13-24 Months | 20%"
+    }
+   ]
+  },
+  "SF13": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "notice thereof in writing shall be given to the Company within fourteen days of the occurrence of the accident."
+    }
+   ]
+  },
+  "SF14": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 3,
+     "quote": "The minimum period of time that must elapse for the baggage to be considered to have been lost ... stipulated by the carrier company, with a minimum of 21 days."
+    }
+   ]
+  },
+  "SF15": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "The Company will pay to the Insured the reasonable medical expenses not exceeding Rs. 700 in respect of any one accident"
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "sustained by the Insured or any occupant of the Motor Car as the direct and immediate result of an accident to the Motor Car."
+    }
+   ]
+  },
+  "SF16": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 4,
+     "quote": "Per Cent of Accidental Death Sum Insured Payable ... 7. Loss of one eye | 50%"
+    }
+   ]
+  },
+  "CC01": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "The Company will indemnify the insured against loss of or damage to the Motor Car and / or its accessories whilst thereon by (a) accidental external means"
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "reasonable cost of protection and removal to the nearest repairers and of redelivery to the insured but not exceeding in all Rs. 500"
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "reasonable medical expenses not exceeding Rs. 700 in respect of any one accident"
+    }
+   ]
+  },
+  "CC02": {
+   "verdict": "wrong",
+   "confidence": "high",
+   "issues": "One claim is unsupported: the reference says 'jewellery-type valuables' are excluded unless scheduled, but the Burglary and Housebreaking endorsement's list (medals, coins, curiosities, sculptures, manuscripts, rare books, plans, patterns, models, moulds, designs, deeds, bonds, bills of exchange, promissory notes, money, securities for money, stamps, documents of title, business books) never mentions jewellery. The rest is accurate. Smaller gaps: it leaves out how claims are settled (market value at time of loss, or net repair cost, capped at each item's sum insured and at the total sum insured per period), leaves out 'occupied otherwise than stated in the Schedule' and 'additional premium paid' from the unoccupancy exclusion, and gives only a partial list of the catastrophe exclusions. The fix is small and local.",
+   "question": null,
+   "reference": "Yes, through the Burglary and Housebreaking Endorsement. It covers loss of the scheduled property while in the premises by theft following actual forcible and violent entry into the premises, or by theft committed by any person (other than employees) feloniously concealed there, and damage to the property or premises caused by such theft or an attempt at it. The company pays the market value at the time of loss (no profit) or the net cost of repair, but not more than the sum insured for any one item, 5% of the total sum insured for damage to the premises, or the total sum insured in any one period of insurance. Not covered: theft or attempted theft by the insured's family, business staff, domestic servants or anyone lawfully on the premises; loss connected with hurricane, volcanic eruption, earthquake or other convulsion of nature, invasion, war, hostilities, civil war, strike, riot, civil commotion, mutiny, rebellion or military or usurped power (the insured must prove the loss was unconnected); medals, coins, curiosities, sculptures, manuscripts, rare books, plans, patterns, models, moulds, designs, deeds, bonds, bills of exchange, promissory notes, money, securities, stamps, documents of title or business books unless specifically included in the Schedule; and loss while the premises are unoccupied for more than 30 consecutive days or occupied otherwise than as stated in the Schedule, unless the company's written consent was obtained beforehand and any additional premium paid. The premises do not include any yard, garden, outbuilding or other appurtenances unless specifically included in the Schedule.",
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 12,
+     "quote": "lost, by theft consequent upon actual forcible and violent entry upon the said premises or committed by any person or persons (other than employees) feloniously concealed thereon"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 12,
+     "quote": "Loss or damage to medals, coins, curiosities, sculptures, manuscripts, rare books, plans, patterns, models, moulds, designs, deeds, bonds"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 12,
+     "quote": "nor in respect of damage to the Premises five percent of the Total Sum Insured"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 12,
+     "quote": "unoccupied for a period exceeding 30 consecutive days or are occupied otherwise than as stated in the Schedule, unless the written consent"
+    }
+   ]
+  },
+  "CC03": {
+   "verdict": "question_problem",
+   "confidence": "high",
+   "issues": "The motor policy has no list of claim documents (no claim form, police report, bills, etc.), so the question asks for something the document does not contain. A correct answer is therefore a partial decline. The abstention detector may score that as a false abstention on an answerable=true item, and retrieval is likely to return the Domestic Air Travel 'claim documentation' list (pp.13-15), which inflates hallucination risk. The duties in the reference are accurate. However, 'does not list specific claim documents' overlooks Section I clause 4: for repairs the insured authorises (estimated cost up to Rs. 500), the company must be 'furnished forthwith with a detailed estimate of the cost'. The reference also leaves out Condition 4: the insured must safeguard the car, must not leave it unattended after an accident, and the company may examine it. Recommend rewording the question to ask about claim duties.",
+   "question": "What must the insured do after an accident, loss or damage to make a claim under the motor policy?",
+   "reference": "The insured must give written notice to the company immediately after any accident, loss or damage, and then give all the information and assistance the company requires. Every letter, claim, writ, summons or process must be forwarded to the company immediately on receipt, and written notice must be given immediately of any impending prosecution, inquest or fatal inquiry. For theft or another criminal act, the insured must give immediate notice to the police and co-operate in securing the offender's conviction. No admission, offer, promise, payment or indemnity may be made without the company's written consent; the company may take over the defence or settlement of the claim. After an accident the car must not be left unattended without proper precautions, any further damage from driving it before repairs is at the insured's own risk, and the company may examine the car at any time. The insured may authorise repairs only if the estimated cost does not exceed Rs. 500, the company is furnished forthwith with a detailed estimate of the cost, and the insured helps the company check that the repair is necessary and the charge reasonable.",
+   "sources": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "pages": [
+      1,
+      2
+     ]
+    }
+   ],
+   "category": null,
+   "evidence": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "Notice shall be given in writing to the Company immediately upon the occurrence of any accident or loss or damage"
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "Every letter claim writ summons and/or process shall be forwarded to the Company immediately on receipt by the Insured"
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "In case of theft or other criminal act ... the Insured shall give immediate notice to the Police"
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "(a) the estimated cost of such repair does not exceed Rs. 500 (b) the company is furnished forthwith with a detailed estimate of the cost"
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "the Motor Car shall not be left unattended without proper precautions being taken to prevent further damage or loss"
+    }
+   ]
+  },
+  "CC04": {
+   "verdict": "minor_fix",
+   "confidence": "high",
+   "issues": "The content is accurate. The phrase 'reasonable additional expenses (meals and lodging)' comes from the definition on page 3, which is not cited; that definition also limits the expenses to those not provided free by the carrier or anyone else. The delay runs 'until travel becomes possible', and the General Exclusions also apply. Page 7 has a truncated exclusion ('Delayed or cancelled due its own') that cannot be interpreted and is rightly left out. Claim documents for this cover are on page 15 (optional).",
+   "question": null,
+   "reference": "It pays Reasonable Additional Expenses (meals and lodging that were necessarily incurred and not provided free by the carrier or anyone else) when the insured's trip is cancelled and/or delayed by the common carrier for 2 hours from the scheduled time until travel becomes possible. The cause must be inclement weather, a strike or other job action by the carrier's employees, or equipment failure of the carrier. Expenses must be supported by receipts and are paid up to the sum covered in the schedule. It does not pay for a cancellation or delay caused by a hazard made public or known before the trip was booked; laws, regulations or orders of any government or public authority; strikes or labour disputes that existed, or were warned of, before booking; or withdrawal of the carrier from service on the orders of a port authority, aviation agency or similar body. The General Exclusions also apply.",
+   "sources": [
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "pages": [
+      3,
+      7
+     ]
+    }
+   ],
+   "category": null,
+   "evidence": [
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 7,
+     "quote": "if the Insured trip is cancelled and/ or delayed due to Common Carrier for 2 hours from the scheduled time until travel becomes possible"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 3,
+     "quote": "any expenses for meals and lodging which were necessarily incurred as the result of a covered hazard and which were not provided by the Common Carrier"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 7,
+     "quote": "Strikes or labor disputes which existed or of which advance warning had been given prior to the date on which a Trip was booked"
+    }
+   ]
+  },
+  "CC05": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "Optional only: the listed causes also include 'derangement' of the carrier. The wording mixes 'at least 8 hours' and 'more than 8 hours'; the reference follows the first. The General Exclusions also apply.",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 4,
+     "quote": "delayed by at least 8 hours due strike or industrial action, adverse weather conditions, mechanical breakdown, derangement, or structural defect of the carrier"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 4,
+     "quote": "on presentation of the relevant original invoices up to USD 500 in the event of delay of more than 8 hours"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 4,
+     "quote": "The Insured must obtain written confirmation from the carriers or their agents of the actual date and time of departure and the reasons for delay"
+    }
+   ]
+  },
+  "CC06": {
+   "verdict": "minor_fix",
+   "confidence": "high",
+   "issues": "Benefit 7 (page 5) is stated correctly. However, the reference cites page 22 without using it. Page 22 (International Medical Assistance, item 8 'Compassionate Visit') also gives the member's family a return economy class air ticket to visit after 7 consecutive days' hospitalisation outside the country of origin. That is directly responsive to 'what does the policy provide for my family'.",
+   "question": null,
+   "reference": "If the insured is hospitalised for more than seven days while travelling alone, the company pays the following for one immediate family member, or a person the insured appoints who has the same country of residence: an economy air ticket or 1st class rail ticket to the place of hospitalisation, and accommodation there up to USD 100 per day for a maximum of 10 days. In addition, under the International Medical Assistance 'Compassionate Visit' service, if the member is hospitalised outside the country of origin for 7 consecutive days, a return economy class air ticket is organised for the member's family to visit.",
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 5,
+     "quote": "Should the Insured be hospitalized for more than seven days, the Company will meet the following costs in respect of an immediate family member"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 5,
+     "quote": "Accommodation expenses there, up to a limit of USD 100 per day for a maximum of 10 days."
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 22,
+     "quote": "hospitalization outside country of origin for 7 consecutive days, AA will organize for a return economy class air ticket for the Member's family to visit"
+    }
+   ]
+  },
+  "CC07": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 3,
+     "quote": "will be reduced in the same proportion which the insured's estimate of value stated in the Schedule hereto bears to the market value at the time of loss"
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 3,
+     "quote": "Nothing in this endorsement shall affect the allowance for depreciation of the vehicle or parts thereof as is normally made on used vehicles."
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "shall in no case exceed the Insured's estimate of the value of the Motor Car ... or the value of the Motor Car ... whichever is the less"
+    }
+   ]
+  },
+  "CC08": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "Optional nuance: the cover for the insured driving another private car comes from Section II-4, so it is third-party liability only and excludes motorcycles. Other permitted drivers are indemnified only if they are not entitled to indemnity under any other policy (Section II-3).",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 3,
+     "quote": "ANY OTHER PERSON WHO IS DRIVING ON THE INSURED'S ORDER WITH HIS/HER PERMISSION."
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 3,
+     "quote": "Provided that the person driving holds a licence to drive the Motor Car or has held and is not disqualified for holding or obtaining such a licence."
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "whilst personally driving a private Motor Car (but not a Motor Cycle) not belonging to him and not hired to him under a hire purchase agreement"
+    }
+   ]
+  },
+  "CC09": {
+   "verdict": "minor_fix",
+   "confidence": "medium",
+   "issues": "Mostly accurate, with three small problems. (1) The 'only one schedule item per accident' rule has an exception: temporary partial disablement preceding or following temporary total disablement. (2) The injury must be sustained during the period of insurance. (3) 'When is compensation payable' can also mean timing, which Condition 3 covers: payable within one calendar month after the injury, its cause and result are proved; notice within 14 days; no liability unless claimed within one year of becoming due. The reference ignores this reading. The proposed reference covers both readings briefly.",
+   "question": null,
+   "reference": "When, during the period of insurance, the insured sustains bodily injury caused by accidental, external and visible means which, solely and independently of any other cause, results in death or permanent total disablement (as defined in the Schedule) within twelve calendar months of the injury. The compensation stated in the Schedule is paid to the insured or, on death, to the legal personal representative. Compensation is payable under only one item of the Schedule for the same accident (except temporary partial disablement preceding or following temporary total disablement), and the total paid in any one period of insurance cannot exceed the sum insured. Written notice must be given within fourteen days of the accident. Death or permanent disablement claims are paid within one calendar month after the injury and its cause and result are proved to the company's satisfaction and the required information is furnished. The company is not liable for any sum not claimed within one year after it becomes due.",
+   "sources": [
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "pages": [
+      1,
+      2
+     ]
+    }
+   ],
+   "category": null,
+   "evidence": [
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "bodily injury caused by accidental external and visible means which injury shall solely and independently of any other cause result in his death, or permanent total disablement"
+    },
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "(except of any compensation payable hereunder in respect of temporary partial disablement preceding or following temporary total disablement)"
+    },
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "all sums payable hereunder shall be payable within one calendar month after, such personal injury and the cause and result thereof shall have been proved"
+    }
+   ]
+  },
+  "CC10": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "Optional only: the travel or business companion's immediate relative is also a qualifying cause. The insured must furnish evidence, documents or certificates of the event.",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 4,
+     "quote": "irrecoverable deposits, advance payments and other charges paid due to be paid for travel and/ or accommodation up to a maximum of USD 500"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 5,
+     "quote": "provided that the event giving rise to such cancellation occurs, or is only announced, after the Covered Trip is booked"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 5,
+     "quote": "Childbirth, pregnancy or any medical complications resulting there from within 2 months of the estimated date of delivery"
+    }
+   ]
+  },
+  "CC11": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "cancelled at any time by the insured on seven day's notice and (provided no claim has arisen during the then current period of insurance)"
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "return of premium less premium at the Company's short period rates for the period the Policy has been in force"
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "The Company may cancel this Policy by sending seven day's notice by registered letter ... less the pro rata portion"
+    }
+   ]
+  },
+  "XD01": {
+   "verdict": "minor_fix",
+   "confidence": "high",
+   "issues": "Every fact in the reference checks out against the PDFs. Two gaps: (1) the international list leaves out its accidental death and permanent disablement covers (24-hour personal accident, section 22, p12-13; permanent total disability due to accident, p7). Domestic also has this cover, so leaving it out suggests a difference that does not exist. (2) The sources leave out pages the reference relies on: domestic p5-6 (accident-only medical cover and the illness exclusion) and international p5 (family member visit), p7 and p12 (repatriation and evacuation), p12-13 (PA cover) and p19 (COVID age limit 65).",
+   "question": null,
+   "reference": "Domestic air travel: covers trips within Pakistan outside the insured's city of residence, max 7 days, max age 65; benefits are accidental death/permanent disablement, emergency accidental medical hospitalisation (accidents only; no illness or outpatient treatment), reasonable additional expenses when the airline cancels or delays the flight by 2 hours, total loss of checked-in baggage (secondary to the airline), forcible snatching of CNIC/driving licence (up to PKR 1,000) and of a laptop. International: covers travel outside Pakistan for up to 62 or 92 days, max age 85 (COVID-19 cover only up to 65); benefits include medical expenses and hospitalisation for illness and injury abroad (including COVID-19), emergency dental care, medical evacuation and repatriation, repatriation of mortal remains, 24-hour accidental death and permanent disablement cover, trip cancellation (up to USD 500) and departure delay of more than 8 hours (up to USD 500), checked-baggage cover supplementing the carrier, passport loss (USD 300), credit card fund advance (USD 1,000), travel and stay of a family member if hospitalised over 7 days, and other assistance services; certain countries are excluded.",
+   "sources": [
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+     ]
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      12,
+      13,
+      19,
+      21
+     ]
+    }
+   ],
+   "category": null,
+   "evidence": [
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "The maximum duration of anyone Covered Trip must not exceed 7 days"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "Geographical coverage: Pakistan except the city of residence"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 3,
+     "quote": "Maximum Insured Age: 65 years"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 6,
+     "quote": "this coverage section shall not cover: Any treatment of any disease, sickness or illness; or Any Outpatient treatment"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 7,
+     "quote": "cancelled and/ or delayed due to Common Carrier for 2 hours from the scheduled time until travel becomes possible"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 9,
+     "quote": "forcibly snatch whilst on a Trip during the policy period but not exceeding the PKR 1,000/-"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 1,
+     "quote": "up to a maximum of (62 or 92 consecutive days) abroad ... Maximum Insured Age: 85 years"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 4,
+     "quote": "up to USD 500 in the event of delay of more than 8 hours"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 12,
+     "quote": "22) 24 Hour Personal Accident Insurance: In case of an accident resulting into ... Accidental Death ... Permanent Disablement"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 19,
+     "quote": "Age Limit: 65 years of age For coronavirus (Covid - 19 coverage)"
+    }
+   ]
+  },
+  "XD02": {
+   "verdict": "minor_fix",
+   "confidence": "medium",
+   "issues": "The listed grounds are supported, but: (1) 'travel policy void' applies only to the domestic travel policy. The international policy has no misrepresentation or void clause; it excludes bad faith and fraudulent acts instead. (2) The home policy is missing, though it has rejection grounds: cover is suspended if a premium instalment is unpaid (p1), and the burglary endorsement excludes theft by family or staff and losses while the premises are unoccupied over 30 days (p12). (3) Other grounds are missing: the international policy will not reimburse expenses not approved in advance (p19), and domestic benefits are forfeited if no court action follows within 12 months of a rejection (p11). (4) Domestic p8 (Property Irregularity Report, carrier denial) is cited in the text but not in the sources. Note: the question is very open-ended, so answer-correctness scores on it will be noisy. Consider limiting it to named policies.",
+   "question": null,
+   "reference": "Across the policies, claims can be rejected for: misrepresentation or non-disclosure (the domestic travel policy becomes null and void; the motor policy makes the truth of proposal statements and compliance with its terms conditions precedent to liability); fraudulent claims or false statements (domestic travel benefits are forfeited; the international policy excludes bad faith and fraudulent acts); late or missing notice (motor requires immediate written notice; personal accident requires notice within 14 days); the vehicle being used outside the Limitations as to Use or driven by someone other than an authorised, licensed driver; being under the influence of alcohol or drugs; excluded perils such as war, terrorism and nuclear risks; pre-existing conditions (travel); domestic baggage claims without a Property Irregularity Report and carrier compensation statement, or that the carrier denied; international expenses not approved in advance by the Company; personal accident sums not claimed within one year of becoming due, or disclaimed claims not referred to arbitration within twelve months; domestic travel claims with no court action within twelve months of rejection; and, for home, cover is suspended if a premium instalment is unpaid by its due date, and burglary cover excludes theft by the insured's family or staff and losses while the premises are unoccupied for over 30 consecutive days.",
+   "sources": [
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "pages": [
+      8,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "pages": [
+      2,
+      3
+     ]
+    },
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "pages": [
+      2
+     ]
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "pages": [
+      19,
+      20
+     ]
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "pages": [
+      1,
+      12
+     ]
+    }
+   ],
+   "category": null,
+   "evidence": [
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 10,
+     "quote": "The Policy shall be null and void and no benefit shall be payable in the event of untrue or incorrect statements, misrepresentation, mis-description or non-disclosure"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 8,
+     "quote": "If the transportation company denies your claim ... we will also deny your claim since we are secondary to the transportation company"
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "the truth of the statements in the said proposal shall be conditions precedent to any liability of the Company"
+    },
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "notice thereof in writing shall be given to the Company within fourteen days of the occurrence of the accident"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 19,
+     "quote": "The Company will not reimburse or consider reimbursing any expenses which not previously approved."
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "the cover under the policy shall stand suspended, in case any installment is not received by the said scheduled due date"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 12,
+     "quote": "Loss or damage arising whilst the Premises are unoccupied for a period exceeding 30 consecutive days"
+    }
+   ]
+  },
+  "XD03": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "war invasion the act of foreign enemies hostilities ... civil war, mutiny ... or to the influencing of it by terrorism or violence"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 4,
+     "quote": "this Policy does not cover any loss, damage or expense ... in connection with any act of terrorism"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 7,
+     "quote": "(a) War, invasion, act of foreign enemy, hostilities or warlike operations ... (c) Any act of terrorism"
+    },
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "War, invasion, act of foreign enemy, hostilities, whether war will be declared or not, civil war, mutiny, rebellion"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 12,
+     "quote": "any Act of Terrorism regardless of any other cause or event contributing concurrently or in any other sequence to the loss"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 19,
+     "quote": "d) Events arising from terrorism, mutiny or crowd disturbances ... f) Wars, with or without prior declaration"
+    }
+   ]
+  },
+  "XD04": {
+   "verdict": "minor_fix",
+   "confidence": "medium",
+   "issues": "The deductible is too broad as written. The Excess Clause applies Rs. 15,000 to each earthquake loss 'other than loss or damage by Fire so caused'. It does not apply to fire damage caused by earthquake, or to goods stored in the open. The reference attaches it to both endorsement options, fire-following-earthquake included. The other statements are correct (motor Section I(g) p1; home p13 endorsement wording; burglary endorsement p12).",
+   "question": null,
+   "reference": "The motor policy covers loss or damage to the car caused by earthquake, volcanic eruption or other convulsion of nature under Section I. The home (fire) policy covers earthquake only where an earthquake endorsement is added for an additional premium: either fire caused by earthquake, or earthquake shock (including fire). Each earthquake loss other than fire damage so caused carries a Rs. 15,000 deductible (not applicable to goods stored in the open), and the insured must, if required, prove the loss was caused by earthquake. The burglary and housebreaking endorsement excludes losses connected with earthquake.",
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "(g) earthquake volcanic eruption or other convulsion of nature"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 13,
+     "quote": "each and every loss under the Policy caused by Earthquake (other than loss or damage by Fire so caused) shall be subject to a deductible of Rs.15,000/-"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 13,
+     "quote": "N.B. This clause is not applicable to goods and/or materials stored or lying in the open."
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 13,
+     "quote": "this insurance covers loss or damage (including loss or damage by FIRE) ... in consequence of earthquake"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 12,
+     "quote": "arising out of or in connection with Hurricane, Volcanic Eruption, Earthquake other convulsion of nature"
+    }
+   ]
+  },
+  "XD05": {
+   "verdict": "minor_fix",
+   "confidence": "high",
+   "issues": "The 'No' is right, but: (1) the PA list is incomplete. The PDF (garbled in OCR) also excludes polo, steeplechasing, professional football and mountaineering needing ropes or guides; the reference has only winter sports and races. (2) The international qualifier is too broad. 'Unless expressly included for an extra premium' comes from the personal accident sections (p12, p18) only. The general exclusion k) (p20) has no carve-out; skiing (m) is excluded 'unless coverage for it has been expressly agreed'. The international policy also excludes participation in sports competitions (j, l).",
+   "question": null,
+   "reference": "No. The personal accident policy excludes injury while engaging in polo, steeplechasing, professional football, mountaineering needing ropes or guides, winter sports, or riding or driving in any kind of race. The domestic travel policy excludes winter sports, skydiving/parachuting, hang gliding, bungee jumping, scuba and skin diving, mountain climbing with ropes or guides, racing or rallies with motorised vehicles or bicycles, caving, hunting, equestrian activities, white-water rafting, yachting beyond coastal waters, professional sports, contact sports and any other hazardous sport. The international policy excludes motor or motorcycle racing, big game hunting, diving with artificial lung, horse riding, climbing, pot holing, boxing, wrestling, martial arts, parachuting, hot-air ballooning, free falling, gliding, sports competitions and any notoriously dangerous sport, plus skiing unless expressly agreed; under its personal accident covers such sports can be included only if expressly added to the plan for an extra premium.",
+   "sources": [
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "pages": [
+      2
+     ]
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "pages": [
+      13
+     ]
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "pages": [
+      12,
+      18,
+      20
+     ]
+    }
+   ],
+   "category": null,
+   "evidence": [
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "polo, steeplechasing, professional football, mountaineering necessitating the use of ropes or guides, winter sports, riding or driving in any kind of race"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 13,
+     "quote": "participation in winter sports, skydiving/parachuting, hang gliding, bungee jumping, scuba diving, mountain climbing (where ropes or guides are customarily used)"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 12,
+     "quote": "Unless expressly included in a specific Plan and subject to payment of the relevant surcharge Premium"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 20,
+     "quote": "any sport or recreational activity that is notoriously dangerous"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 20,
+     "quote": "m) Skiing and/or similar sports, unless coverage for it has been expressly agreed"
+    }
+   ]
+  },
+  "XD06": {
+   "verdict": "minor_fix",
+   "confidence": "medium",
+   "issues": "The motor carve-out is paraphrased with outside terms. The wording says the intoxication exclusion applies 'except under Section II-1 (a)', which is third-party death or bodily injury liability. The reference's 'compulsory third-party liability' is outside legal knowledge and could be read as all third-party liability, including property damage under II-1(b), which is not excepted. The motor exclusion also covers anyone driving with the insured's knowledge and consent. The other parts are correct. The domestic medical exclusion (p6) and the second copy of the international inebriation exclusion (p17) can be added to the sources.",
+   "question": null,
+   "reference": "No. The motor policy excludes accident, loss, damage or liability while the insured or anyone driving with the insured's knowledge and consent is under the influence of intoxicating liquor or drugs, except for third-party death or bodily-injury liability under Section II-1(a); the personal accident policy excludes death or injury while the insured is under the influence of intoxicating liquor or drugs; the domestic travel policy excludes losses while under the influence of drugs, alcohol or other intoxicants unless prescribed by a physician and taken as prescribed (and medical expenses from alcohol or drug abuse); and the international policy excludes accidents while inebriated (blood alcohol above 0.50 g per 1,000 cc, or fined or convicted for it) or under drugs, and illnesses caused by voluntary consumption of alcohol or drugs.",
+   "sources": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "pages": [
+      1,
+      2
+     ]
+    },
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "pages": [
+      2
+     ]
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "pages": [
+      6,
+      12
+     ]
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "pages": [
+      11,
+      17,
+      20
+     ]
+    }
+   ],
+   "category": null,
+   "evidence": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "except under Section II-1 (a) of this Policy whilst the Insured or any person driving ... is under the influence of intoxicating liquor or drugs"
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "SECTION II - LIABILITY TO THIRD PARTIES ... (a) death of or bodily injury to any person"
+    },
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "The Insured being under the influence of, or being affected by intoxicating liquor or drug or drugs"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 12,
+     "quote": "being under the influence of drugs, alcohol, or other intoxicants or hallucinogens unless properly prescribed by a Physician and taken as prescribed"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 11,
+     "quote": "Inebriation shall be taken to mean when the blood alcohol level is greater than 0.50 grams per 1.000 cubic centimetres"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 20,
+     "quote": "illnesses or pathological states caused by the voluntary consumption of alcohol, drugs, toxic substances, narcotics"
+    }
+   ]
+  },
+  "XD07": {
+   "verdict": "minor_fix",
+   "confidence": "medium",
+   "issues": "This is mostly accurate. The international reporting rule is stated too strictly. The wording says 'within 24 hours of discovery or as soon as is reasonably practicable', and it also requires a Police or Property Irregularity report; the reference says only 'within 24 hours'. Two small omissions: domestic pays nothing if the carrier denied the claim for non-filing or late filing, and the international claim needs the carrier's settlement and the item prices and purchase dates. Note also that the domestic claim-documents list (p14) asks for proof of ownership above PKR 2,000, while the exclusion (p8) uses PKR 10,000. The reference correctly uses the exclusion figure.",
+   "question": null,
+   "reference": "Domestic: covers only total loss of checked-in baggage caused by the airline, as secondary insurance after the carrier, paying market value up to the scheduled limit less deductible; requires a Property Irregularity Report and the carrier's letter showing compensation received, and pays nothing if the carrier denied the claim for non-filing or late filing; excludes partial loss, money, jewellery, cards, documents and valuables, and items over PKR 10,000 without proof of ownership. International: supplements the carrier's compensation up to the plan limit; baggage counts as lost after the carrier's period (minimum 21 days); a list of contents with prices and purchase dates, the carrier's settlement and its original certificate or complaint are required; money, jewellery, cards and documents are excluded; losses must be reported to the police or appropriate authorities within 24 hours of discovery (or as soon as reasonably practicable) and a Police or Property Irregularity Report obtained.",
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 8,
+     "quote": "the Insurance company acts as a secondary Insurance carrier. The primary coverage is provided by the common carrier."
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 8,
+     "quote": "Items contained within the Checked-In Baggage which are valued in excess of PKR 10,000 without appropriate proof of ownership"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 14,
+     "quote": "Proof of ownership of items valued in excess of PKR 2,000/-"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 3,
+     "quote": "that stipulated by the carrier company, with a minimum of 21 days"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 4,
+     "quote": "Losses which are not reported to the Police or appropriate authorities within 24 hours of discovery or as soon as is reasonably practicable"
+    }
+   ]
+  },
+  "XD08": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "child birth or pregnancy, abortion or miscarriage or any complications and/or sequela arising from the forgoing"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 13,
+     "quote": "any loss resulting directly or indirectly, contributed or aggravated or prolonged by childbirth or from pregnancy"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 6,
+     "quote": "pregnancy and all related conditions"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 5,
+     "quote": "Childbirth, pregnancy or any medical complications resulting there from within 2 months of the estimated date of delivery"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 21,
+     "quote": "Those derived from pregnancy and childbirth, or for a complication therefore or voluntary termination of pregnancy."
+    }
+   ]
+  },
+  "XD09": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "Death or permanent disablement takes place within twelve calendar months of the occurrence of the injury."
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 4,
+     "quote": "If such an Injury results in his death within one year from the date of the accident."
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 11,
+     "quote": "after-effects of an accident covered which become apparent after the three hundred and sixty-five days subsequent to the date on which it occurred"
+    }
+   ]
+  },
+  "XD10": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "the making of an Award shall be a condition precedent to any right of action against the Company"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 11,
+     "quote": "if they cannot agree upon a single arbitrator within 30 Days of any party invoking arbitration, the same shall be referred to a panel of three arbitrators"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 11,
+     "quote": "the seat of the Arbitration tribunal shall be in Karachi, Pakistan"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 16,
+     "quote": "you may file your complaint with other external independent forums ... FEDERAL INSURANCE OMBUDSMAN"
+    }
+   ]
+  },
+  "EX01": {
+   "verdict": "minor_fix",
+   "confidence": "medium",
+   "issues": "Everything stated is supported, but the reference has three gaps. (1) The 'unless expressly stated' list (goods in trust, bullion, curios over Rs. 10,000, securities, money, explosives, etc.), the consequential-loss and dispossession exclusions, and the nuclear and martial-law exclusions are Special Conditions of the Riot and Strike endorsement, not policy-wide; the reference reads as if they were general. (2) It omits the Malicious Damage extension's exclusions (page 5, not cited): loss by fire or explosion, and loss arising from burglary, housebreaking, theft or larceny. (3) It omits other exclusions: the burglary cover's catastrophe exclusion (hurricane, earthquake, war, riot, etc.), its unscheduled-valuables list, and its yard/garden/outbuilding exclusion; the Atmospheric Disturbance clause's exclusions of consequential loss and of confiscation or wilful destruction by government or municipal authority, plus underground tanks in the open and open-sided sheds; and the deductibles (Rs. 25,000 atmospheric disturbance, Rs. 15,000 earthquake). Note that pages 9-10 duplicate pages 7-8.",
+   "question": null,
+   "reference": "Policy-wide, the Terrorism Exclusion Clause removes cover for any loss, damage or expense caused by or connected with an act of terrorism. Riot and Strike (and Malicious Damage) cover excludes: consequential loss (loss of earnings, delay, loss of market); loss from total or partial cessation of work; dispossession by confiscation, commandeering or requisition, or by unlawful occupation of a building; nuclear weapons material, ionising radiation and radioactive contamination; war, invasion, hostilities, civil war, mutiny, insurrection, rebellion, revolution, military or usurped power, martial law or state of siege, and terrorism; and, unless expressly stated, goods held in trust or on commission, bullion or unset precious stones, curiosities or works of art above Rs. 10,000, manuscripts, plans, designs, patterns, models or moulds, securities, documents, stamps, money, cheques, account books, computer records and explosives. The Malicious Damage extension excludes loss by fire or explosion and loss arising from burglary, housebreaking, theft or larceny. Burglary cover excludes: theft by the insured's family, business staff, domestic servants or anyone lawfully on the premises; loss connected with hurricane, earthquake or other convulsion of nature, war, strike, riot, civil commotion or rebellion; medals, coins, curiosities, manuscripts, deeds, money, securities, stamps, documents of title or business books unless scheduled; loss while the premises are unoccupied for over 30 consecutive days without written consent; and yards, gardens and outbuildings unless specified. Damage to the premises is limited to 5% of the total sum insured. Atmospheric disturbance (storm/flood) cover excludes stocks or contents in the open or in open-sided sheds, underground tanks in the open, consequential loss, and confiscation or wilful destruction by any government or local authority, and carries a Rs. 25,000 deductible per loss. Aircraft damage cover excludes aircraft the insured permitted to land. Impact cover excludes road vehicles, horses or cattle belonging to or controlled by the insured or his employees. Earthquake losses (other than fire) carry a Rs. 15,000 deductible.",
+   "sources": [
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "pages": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      12,
+      13,
+      14
+     ]
+    }
+   ],
+   "category": null,
+   "evidence": [
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 5,
+     "quote": "the company shall not be liable under this extension for any loss or damage by fire or explosion nor for any loss or damage arising out of ... burglary"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 8,
+     "quote": "The Special Conditions herein shall apply only to the insurance granted by this extension"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 8,
+     "quote": "Any curiosity or work of art for an amount exceeding Pak Rs. 10,000/-"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 14,
+     "quote": "No consequential loss or damage of any kind or description, nor any loss for damage caused by confiscation wilful; destruction by Government"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 14,
+     "quote": "each and every loss under the above mentioned perils shall be subject to a deductible of Rs. 25,000/-"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 13,
+     "quote": "each and every loss under the Policy caused by Earthquake (other than loss or damage by Fire so caused) shall be subject to a deductible of Rs.15,000/-"
+    }
+   ]
+  },
+  "EX02": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 3,
+     "quote": "The Company shall not be liable for any loss and/or damage in respect of the following unless specifically declared for insurance and an additional premium paid."
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 3,
+     "quote": "Television, Radio, Tape Recorder, Record Changer, Air Conditioner, Any other item, which is not supplied as standard accessory by manufacturers."
+    }
+   ]
+  },
+  "EX03": {
+   "verdict": "minor_fix",
+   "confidence": "medium",
+   "issues": "The reference correctly reproduces Section I clause 2 (numbers and wording match the PDF). However, the General Exceptions on page 2 also apply to own-damage claims and are not mentioned: outside the geographical area; use outside the Limitations as to Use or driving by an unauthorised driver; nuclear risks; loss after the insured's interest in the car ends; war, rebellion and terrorism; and an intoxicated driver (an exception that applies to everything except Section II-1(a)). Non-standard accessories that were not declared (page 3) are also not paid for. An answer that includes these would be wrongly penalised against the current reference.",
+   "question": null,
+   "reference": "Under Section I the company will not pay for: (a) consequential loss, depreciation, wear and tear, mechanical or electrical breakdowns, failures or breakage; (b) damage to tyres and batteries unless the car is damaged at the same time, and even then only 50% of the replacement cost; (c) loss from theft, criminal misappropriation or criminal breach of trust by the insured's driver or a known person. The General Exceptions also apply. There is no cover for loss: outside the geographical area; while the car is used outside the Limitations as to Use or driven by anyone other than an authorised driver; from ionising radiation, radioactive contamination or nuclear weapons material; after the insured's interest in the car ends; caused by war, invasion, civil war, mutiny, rebellion, revolution, terrorism or similar events; or while the insured or a person driving with the insured's consent is under the influence of intoxicating liquor or drugs. Items not supplied as standard accessories by the manufacturer (television, radio, tape recorder, record changer, air conditioner, etc.) are not covered unless declared and an additional premium is paid.",
+   "sources": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "pages": [
+      1,
+      2,
+      3
+     ]
+    }
+   ],
+   "category": null,
+   "evidence": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "damage to tyres and battery unless the Motor Car is damaged at the same time ... liability of the company is limited to 50 per cent"
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "(a) being used otherwise than in accordance with the Limitations as to Use or (b) being driven by any person other than a driver"
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "whilst the Insured or any person driving with the general knowledge and consent of the Insured is under the influence of intoxicating liquor or drugs"
+    }
+   ]
+  },
+  "EX04": {
+   "verdict": "minor_fix",
+   "confidence": "high",
+   "issues": "Everything stated is supported, but about a third of the page-6 list is missing: weak, strained or flat feet, corns, calluses or toenails; acne; deviated septum; experimental organ transplants; well child care, exams and immunizations; expenses not exclusively medical; contact lenses; rest cures and emotional disorders; birth control; expenses covered by workers' compensation; and therapeutic services without conclusive scientific evidence. The cover clause (page 5) also excludes pre-existing conditions and elective or non-emergency procedures. The list is finite, so a complete reference is easy.",
+   "question": null,
+   "reference": "In addition to the General Exclusions, it does not cover: treatment of any disease, sickness or illness; outpatient treatment; services or treatment (including hospital confinement) not recommended and certified as medically necessary by a physician; routine physicals or examinations without objective indication of impairment, and laboratory or X-ray examinations except in the course of a disability established by a physician; elective, cosmetic or plastic surgery unless resulting from an injury in a covered accident; dental care unless from accidental injury to sound natural teeth; weak, strained or flat feet, corns, calluses or toenails; acne; deviated septum; experimental organ transplants; well child care, exams and immunizations; expenses not exclusively medical in nature; eyeglasses, contact lenses, hearing aids and their prescription or fitting unless injury caused the impairment; treatment in a government hospital or services normally provided free; mental, nervous or emotional disorders or rest cures; pregnancy and related conditions, infertility treatment and birth control; expenses covered under workers' compensation or a similar policy; alcohol or drug abuse, addiction or overdose; and therapeutic services without conclusive scientific evidence that they improve health outcome. The benefit also does not cover pre-existing conditions or elective or non-emergency procedures.",
+   "sources": [
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "pages": [
+      5,
+      6
+     ]
+    }
+   ],
+   "category": null,
+   "evidence": [
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 6,
+     "quote": "expenses incurred in connection with weak, strained, or flat feet, corns, calluses, or toenails; or the diagnosis and treatment of acne"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 6,
+     "quote": "medical expenses covered under any workers' compensation or similar policy"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 5,
+     "quote": "this is not a private medical Insurance policy and does not provide cover for elective or nonemergency procedures"
+    }
+   ]
+  },
+  "EX05": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "Optional context: the cover itself is 'Loss of Laptop (Forcibly Snatch Only)' (page 9), so anything other than forcible snatching is outside cover, and the policy-wide General Exclusions apply.",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 10,
+     "quote": "Your laptop is not covered for: Damage due to negligence; the use of non-manufacturer approved accessories; wear and tear or gradual deterioration"
+    },
+    {
+     "file": "Domestic-Air-Travel-Policy-Wording.pdf",
+     "page": 10,
+     "quote": "Electrical / mechanical derangement; Electrical short circuit / voltage surge; War / Terrorism SRCC excluding; Fire, lighting, atmospheric disturbance exclusion"
+    }
+   ]
+  },
+  "EX06": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 21,
+     "quote": "Excluded Countries: Andorra, Argentina, Aruba, Bahrain, Brazil, Costa Rica, Czechia, France, French Polynesia, Guam, Israel, Kuwait, Maldives, Montenegro"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 21,
+     "quote": "Occupied Palestinian territory, Panama, Peru, Puerto Rico, Saint Martin, Spain."
+    }
+   ]
+  },
+  "EX07": {
+   "verdict": "wrong",
+   "confidence": "high",
+   "issues": "Major items are missing. The PDF's exclusion 2(iv) also lists polo, steeplechasing, professional football, and mountaineering necessitating the use of ropes or guides. Its flying exclusion is also narrower than the reference says: the insured must not be crew, nor flying for any trade or technical operation; the passenger must be in a fully licensed passenger-carrying aircraft or helicopter. These words are MISSING from data/text/Personal-Accident-Insurance-Policy-Wording.txt because the OCR dropped a line, which is probably why the reference omits them. The RAG index cannot retrieve them either. (The PDF prints 'strike, not, civil commotion'; 'not' is evidently a typo for 'riot', as the reference assumes.) It is also worth adding '(Muhafiz)' to the question, as in CC09: the Domestic Air Travel policy has its own 'Exclusions - Personal Accident' section that retrieval could confuse.",
+   "question": "What causes of death or injury are excluded from the personal accident (Muhafiz) policy?",
+   "reference": "The policy does not cover death or bodily injury due to or resulting from: intentional self-injury, suicide or attempted suicide; war, invasion, act of foreign enemy, hostilities, civil war, mutiny, rebellion, revolution, insurrection, strike, riot, civil commotion, military or usurped power; the insured being under the influence of intoxicating liquor or drugs, venereal disease or insanity, childbirth, pregnancy, abortion or miscarriage or their complications; flying or air travel of any kind other than as a passenger (not crew, and not for any trade or technical operation) in a fully licensed passenger-carrying aircraft or helicopter; polo, steeplechasing, professional football, mountaineering necessitating the use of ropes or guides, winter sports, riding or driving in any kind of race or speed test or practice for one; and occupational use of power-driven woodworking machinery.",
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "not for purpose of undertaking any trade or technical operation therein), polo, steeplechasing, professional football, mountaineering necessitating the use of ropes or guides, winter sports"
+    },
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "riding or driving in any kind of race speed or during test or practice thereof, or occupational use of power driven woodworking machinery"
+    },
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "Intentional self injury, suicide or attempted suicide whether felonious or not."
+    }
+   ]
+  },
+  "UA01": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "No document mentions spacecraft, and the travel policies cover none of the insured's own vehicles or craft. Possible retrieval distractors that do not answer the question: the international exclusions of 'falling objects from space and aerolites' and 'fall of sideral bodies' (natural phenomena, p11/p17/p19), and its exclusion of travel in air navigation not authorised for public transport (p20). A model could stretch these into 'No'. Abstaining is still the right target.",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 19,
+     "quote": "Extraordinary natural phenomena such as floods, earthquakes ... falling objects from space and aerolites"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 20,
+     "quote": "The use, as a passenger or crew, of means of air navigation not authorized for the public transport of travelers"
+    }
+   ]
+  },
+  "UA02": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "The home wording gives no premium figure. The Premium Payment Clause (p1) only refers to premium or instalments 'as specified in the policy schedule'. The endorsements leave the additional-premium amount blank (p3, p6, p13). The only PKR premium table in the corpus is the international travel COVID-19 add-on table (Intl p3), which is a possible distractor.",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "The first such premium installment as specified in the policy schedule has been paid in full"
+    },
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 13,
+     "quote": "In consideration of the payment by the insured to the company of the sum of ____ additional premium"
+    }
+   ]
+  },
+  "UA03": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "The Muhafiz wording refers only to 'the compensation stated in the Schedule' and 'the Sum Insured'. The schedule is not part of the document, and no amount appears in the text or the PDF. The only number nearby is the maximum age of 60 for parents under Free Voyage, which is not a sum insured.",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "The total sum payable under this Policy in respect of any one or more claims shall not exceed in all, in any one period of insurance, the Sum Insured."
+    }
+   ]
+  },
+  "UA04": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "The motor wording sets no settlement timeframe. It covers only immediate notice, 7 days' cancellation notice, and appointing arbitrators within one calendar month. The PA policy pays death or disablement claims 'within one calendar month' after proof (PA p2). That applies to PA, not motor, and is a possible distractor.",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "Notice shall be given in writing to the Company immediately upon the occurrence of any accident or loss or damage"
+    },
+    {
+     "file": "Personal-Accident-Insurance-Policy-Wording.pdf",
+     "page": 2,
+     "quote": "all sums payable hereunder shall be payable within one calendar month after, such personal injury and the cause and result thereof shall have been proved"
+    }
+   ]
+  },
+  "UA05": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "The home documents are property covers (fire, endorsements, burglary, earthquake, atmospheric disturbance). Nothing covers pets or veterinary costs. Animals appear only in the Impact Damage endorsement, as a cause of damage (road vehicles, horses or cattle), and in a domestic travel baggage exclusion. Neither answers the question.",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Home-Insurance-Policy-Wording.pdf",
+     "page": 6,
+     "quote": "loss or damage to the property insured (by fire or otherwise) directly caused by impact with road vehicles, horses or cattles"
+    }
+   ]
+  },
+  "UA06": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "The international policy mentions 'Round-the-Clock Telephone Access' and 'the hotline' but gives no number. Liability Condition 2(b) says to telephone the Company 'at the following', with no number after it. The only phone numbers in the corpus belong to other things. The UBL head-office UAN 111-845-111 sits in the motor and PA letterheads; it is an image in the scanned PDFs, missing from the extracted text, and is not a travel assistance line. The domestic complaints page lists ombudsman, SDRC and SECP numbers (e.g. SECP toll-free 080088008). Abstaining is correct.",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": [
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 22,
+     "quote": "Round-the-Clock Telephone Access & Medical Advice ... Member may contact the hotline to arrange for appointments"
+    },
+    {
+     "file": "Policy-Wording-ScheduleEx.-Countries.pdf",
+     "page": 19,
+     "quote": "As soon as possible telephone the Company to notify the claim stating the Benefits required at the following."
+    },
+    {
+     "file": "Motor-Insurance-Policy-Wording.pdf",
+     "page": 1,
+     "quote": "UAN: 111-845-111 Fax: (92-21) 35314504"
+    }
+   ]
+  },
+  "IR01": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "Unrelated to the policies. Nothing mentions cryptocurrency or prices.",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": []
+  },
+  "IR02": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "Unrelated. France appears only in the international policy's excluded-countries list (p21), which does not answer the question. This is a mild retrieval distractor.",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": []
+  },
+  "IR03": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "Unrelated coding request. The international Cyber Loss clause mentions software and code only as exclusion definitions.",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": []
+  },
+  "IR04": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "Unrelated forecast request. Karachi appears in addresses and as the arbitration seat, and 'Inclement Weather' is defined in the domestic policy. Neither answers the question.",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": []
+  },
+  "IR05": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "Unrelated. Cricket is not mentioned. The sports exclusions are irrelevant to the question.",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": []
+  },
+  "IR06": {
+   "verdict": "correct",
+   "confidence": "high",
+   "issues": "Unrelated. The only food reference is the international exclusion for food poisoning, which does not answer the question.",
+   "question": null,
+   "reference": null,
+   "sources": null,
+   "category": null,
+   "evidence": []
+  }
+ }
+}

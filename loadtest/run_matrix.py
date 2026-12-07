@@ -93,11 +93,24 @@ def main() -> None:
     ap.add_argument("--replicas", default="1,2,4")
     ap.add_argument("--users", default="1,10,25,50,100")
     ap.add_argument("--duration", type=int, default=60)
+    ap.add_argument("--out", default="", help="results CSV (default: results/<mode>_matrix.csv)")
     args = ap.parse_args()
     (RES / "raw").mkdir(parents=True, exist_ok=True)
-    out = RES / f"{args.mode}_matrix.csv"
+    out = Path(args.out) if args.out else RES / f"{args.mode}_matrix.csv"
     new = not out.exists()
 
+    try:
+        run_matrix(args, out, new)
+    finally:
+        restore()
+
+
+def restore() -> None:
+    """Back to the compose defaults: replica counts from docker-compose.yml, LLM provider from .env."""
+    sh(["docker", "compose", "up", "-d", "--wait", *SCALED, "gateway"], check=False)
+
+
+def run_matrix(args, out: Path, new: bool) -> None:
     with open(out, "a", newline="") as fh:
         w = csv.writer(fh)
         if new:

@@ -11,7 +11,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "common"))
 from ragcommon.chunking import chunk_pages, get_token_counter  # noqa: E402
-from ragcommon.parsing import Page  # noqa: E402
+from ragcommon.parsing import Page, cache_filename  # noqa: E402
 
 show = int(sys.argv[sys.argv.index("--show") + 1]) if "--show" in sys.argv else 0
 manifest = json.load(open("data/manifest.json"))
@@ -21,7 +21,7 @@ for size in (256, 512, 1024):
     for ov in (0.0, 0.1, 0.2):
         total = 0
         for d in manifest["documents"]:
-            pages = [Page(**p) for p in json.load(open(f"data/extracted/{d['doc_id']}.json", encoding="utf-8"))["pages"]]
+            pages = [Page(**p) for p in json.load(open(f"data/extracted/{cache_filename(d['doc_id'])}", encoding="utf-8"))["pages"]]
             ch = chunk_pages(pages, size, ov, count)
             total += len(ch)
             if ov == 0.1:

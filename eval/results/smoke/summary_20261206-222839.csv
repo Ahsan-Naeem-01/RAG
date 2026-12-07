@@ -1,0 +1,2 @@
+config,collection,top_k,rerank,n,errors,abstention_accuracy,unanswerable_abstain,irrelevant_abstain,false_abstention_rate,avg_latency_s,p95_latency_s,avg_prompt_tokens,total_cost_usd,judge_calls,judge_prompt_tokens,judge_completion_tokens,judge_cost_usd,faithfulness,answer_relevancy,context_precision,context_recall,answer_correctness
+baseline,policies_c512_o10,5,False,10,0,1.0,1,1,0.0,2.482,3.885,2182.7,0.002892,96,164986,40762,0.1312,0.941,0.519,0.616,0.58,0.56
