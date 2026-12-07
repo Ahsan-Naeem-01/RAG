@@ -191,6 +191,14 @@ def _wait_job(job_id: str, timeout: int = 300) -> dict:
     return {"status": "timeout"}
 
 
+def restore() -> None:
+    """Whatever a scenario left behind: real LLM provider, mock LLM healthy, all Qdrant nodes and default replicas."""
+    sh("docker", "compose", "exec", "-T", "mock-llm", "curl", "-s", "-X", "POST", "localhost:8000/admin",
+       "-H", "content-type: application/json", "-d", json.dumps({"failure_rate": 0.0, "latency_ms": 800}))
+    sh("docker", "compose", "up", "-d", "--wait", "qdrant-1", "qdrant-2", "qdrant-3",
+       "embedding", "retrieval", "generation", "query-api", "gateway")
+
+
 SCENARIOS = {
     "embedding": embedding_replica_fails, "qdrant": qdrant_node_fails, "llm": llm_unavailable,
     "invalid": invalid_document, "duplicate": duplicate_document, "load": high_load, "abstain": no_relevant_context,
@@ -204,13 +212,16 @@ def main() -> None:
     RES.mkdir(parents=True, exist_ok=True)
     chosen = args.only.split(",") if args.only else list(SCENARIOS)
     results = {}
-    for name in chosen:
-        print(f"== {name}", flush=True)
-        try:
-            results[name] = SCENARIOS[name]()
-        except Exception as exc:
-            results[name] = {"passed": False, "error": repr(exc)}
-        print(json.dumps(results[name], indent=2), flush=True)
+    try:
+        for name in chosen:
+            print(f"== {name}", flush=True)
+            try:
+                results[name] = SCENARIOS[name]()
+            except Exception as exc:
+                results[name] = {"passed": False, "error": repr(exc)}
+            print(json.dumps(results[name], indent=2), flush=True)
+    finally:
+        restore()
     stamp = time.strftime("%Y%m%d-%H%M%S")
     (RES / f"faults_{stamp}.json").write_text(json.dumps(results, indent=2))
     md = ["| Scenario | Expected | Passed | Key numbers |", "|---|---|---|---|"]

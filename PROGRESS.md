@@ -51,7 +51,14 @@
   - Mock LLM (800 ms), replicas 1/2/4 × users 1/10/25/50/100: 9,734 requests, 0 errors. At 100 users: 1 replica 34.9 req/s, p95 2.3 s, embedding CPU 96% (bottleneck); 2 replicas 47.4 req/s (+36%), p95 1.6 s; 4 replicas 46.9 req/s, p95 1.6 s, embedding 58%. 4 replicas add nothing because the closed-loop workload (100 users × ~1 s think + ~1 s response) cannot exceed ~50 req/s. Up to 50 users throughput is linear and p95 1.1–1.2 s (mock latency).
   - Real LLM (gpt-6-luna), 2 replicas, users 1/10/25: 839 requests, 0 errors, p50 1.4–1.8 s, p95 2.5–2.6 s, 9.9 req/s at 25 users; LLM time dominates (embedding 27% CPU). Cost ≈ $0.25.
   - OpenAI limits for this key (response headers, 2026-12-07): gpt-6-luna and gpt-4.1-mini each 5,000 requests/min and 2,000,000 tokens/min. At ~2.7K tokens/query the token limit caps real traffic at ~740 queries/min (~12/s), so 50–100 real users would hit 429s; the real run stopped at 25 users.
-- [ ] `faults/run_faults.py`
+- [x] Fault tests (2026-12-07): `faults/results/faults_20261207-054517.json`, `faults_latest.md`. All 7 section-9 scenarios PASS; `run_faults.py` now restores the stack (real LLM, mock-llm healthy, all Qdrant nodes, default replicas) even if a scenario crashes. Stack verified afterwards: 2 replicas each, gpt-6-luna, 3 Qdrant peers, collection green.
+  - Embedding replica killed under traffic: 55/55 OK (availability 1.0).
+  - Qdrant node (qdrant-3) stopped under traffic: 33/33 OK (rf=2 keeps every shard on a live node).
+  - LLM unavailable (mock 100% failures): 4 retry log lines, then a graceful 502 "generation unavailable; please retry later" after 6.3 s, no hang.
+  - Invalid uploads: non-PDF → failed "not a PDF"; corrupt PDF → failed "cannot open PDF"; both workers still running.
+  - Duplicate upload of the Motor PDF: both uploads `duplicate` (it was already indexed by the scan; the scan itself showed indexed → duplicate).
+  - 400 simultaneous queries: all 400 answered (200) in 22.8 s, healthy afterwards; capacity sufficed, so no 429/503 backpressure was needed.
+  - No relevant context: spacecraft and life-insurance premium declined by the LLM; Bitcoin and cricket declined by the score threshold.
 - [ ] Fill in the `docs/report.md` TODOs, screenshots, live URL (Cloudflare Tunnel or VM), push to GitHub
 
 ## Known risks / notes
