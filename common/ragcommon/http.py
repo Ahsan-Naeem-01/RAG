@@ -17,10 +17,19 @@ log = logging.getLogger(__name__)
 
 
 class ServiceError(RuntimeError):
-    def __init__(self, service: str, message: str, status: int = 503):
+    def __init__(self, service: str, message: str, status: int = 503, detail: str | None = None):
         super().__init__(f"{service}: {message}")
         self.service = service
         self.status = status
+        self.detail = detail  # downstream's own "detail" message, for 4xx responses
+
+
+def _detail(resp: httpx.Response) -> str | None:
+    try:
+        d = resp.json().get("detail")
+        return d if isinstance(d, str) else None
+    except Exception:
+        return None
 
 
 def _retryable(exc: BaseException) -> bool:
@@ -55,8 +64,9 @@ async def post_json(
                 r.raise_for_status()
                 return r.json()
     except httpx.HTTPStatusError as exc:
-        raise ServiceError(service, f"HTTP {exc.response.status_code}: {exc.response.text[:200]}",
-                           502 if exc.response.status_code >= 500 else exc.response.status_code) from exc
+        code = exc.response.status_code
+        raise ServiceError(service, f"HTTP {code}: {exc.response.text[:200]}",
+                           502 if code >= 500 else code, _detail(exc.response) if code < 500 else None) from exc
     except (httpx.TimeoutException, httpx.TransportError) as exc:
         raise ServiceError(service, f"unavailable ({type(exc).__name__})", 503) from exc
     raise ServiceError(service, "unreachable")  # pragma: no cover

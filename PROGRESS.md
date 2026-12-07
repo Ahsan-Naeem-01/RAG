@@ -60,6 +60,7 @@
   - 400 simultaneous queries: all 400 answered (200) in 22.8 s, healthy afterwards; capacity sufficed, so no 429/503 backpressure was needed.
   - No relevant context: spacecraft and life-insurance premium declined by the LLM; Bitcoin and cricket declined by the score threshold.
 - [x] `docs/report.md` written (2026-12-07) from measured results; every grid and load-test number cross-checked against the CSVs. CI regression gate fixed: `OPENAI_API_KEY` (was GROQ), key written into `.env` in CI, thresholds set ~0.1 below the measured baseline (gate passes on current results).
+- [x] Unknown `collection` now returns 400 with the valid names (was 502 "retry later" after 3 retries); fault suite re-run, 7/7 pass (`faults/results/faults_20261207-101715.json`)
 - [x] Screenshots into `docs/screenshots/` (Grafana overview, LLM + resources, Qdrant + ingestion, Loki, Prometheus alerts, Alertmanager firing, Qdrant cluster); referenced in report section 9. Error-rate panel axis pinned to 0-100%.
 - [ ] Live URL: Grafana Cloud forwarding (Alloy, profile `cloud`) and import script ready; waiting on GC_* credentials in .env, then share the dashboard publicly and put the link in report section 9 (see docs/grafana-cloud.md)
 - [ ] Push to GitHub

@@ -1,0 +1,93 @@
+{
+  "embedding": {
+    "requests": 54,
+    "ok": 54,
+    "availability": 1.0,
+    "statuses": {
+      "200": 54
+    },
+    "expected": "requests routed to the surviving replica (availability ~1.0)",
+    "passed": true
+  },
+  "qdrant": {
+    "requests": 33,
+    "ok": 33,
+    "availability": 1.0,
+    "statuses": {
+      "200": 33
+    },
+    "expected": "retrieval continues (replication_factor=2 keeps every shard on >=1 live node)",
+    "passed": true
+  },
+  "llm": {
+    "status": 502,
+    "detail": "generation unavailable; please retry later",
+    "elapsed_s": 6.47,
+    "retry_log_lines": 4,
+    "expected": "bounded retries (LLM_MAX_RETRIES) then graceful 503 with message, no hang",
+    "passed": true
+  },
+  "invalid": {
+    "jobs": {
+      "invalid.pdf": {
+        "status": "failed",
+        "error": "not a PDF (missing %PDF header)",
+        "chunks": 0,
+        "seconds": 1.32,
+        "worker": "485a2de41a1a"
+      },
+      "corrupt.pdf": {
+        "status": "failed",
+        "error": "cannot open PDF: Failed to open stream",
+        "chunks": 0,
+        "seconds": 0.02,
+        "worker": "485a2de41a1a"
+      }
+    },
+    "workers_running": 2,
+    "expected": "job status=failed with error logged; workers keep running",
+    "passed": true
+  },
+  "duplicate": {
+    "first": "duplicate",
+    "second": "duplicate",
+    "expected": "second upload (same bytes) -> duplicate, nothing re-indexed",
+    "passed": true
+  },
+  "load": {
+    "requests": 400,
+    "status_codes": {
+      "200": 400
+    },
+    "elapsed_s": 17.2,
+    "healthy_after": true,
+    "expected": "all served or rejected fast with 429/503 (backpressure); no crash, healthy afterwards",
+    "passed": true
+  },
+  "abstain": {
+    "answers": {
+      "Does travel insurance cover damage to a spacecraft?": {
+        "status": 200,
+        "abstained": true,
+        "reason": "llm_insufficient_context"
+      },
+      "What is the price of Bitcoin today?": {
+        "status": 200,
+        "abstained": true,
+        "reason": "low_score"
+      },
+      "Who won the cricket world cup in 2011?": {
+        "status": 200,
+        "abstained": true,
+        "reason": "low_score"
+      },
+      "What is the premium for a life insurance policy for a 30 year old?": {
+        "status": 200,
+        "abstained": true,
+        "reason": "llm_insufficient_context"
+      }
+    },
+    "expected": "abstain instead of answering",
+    "passed": true
+  }
+}
