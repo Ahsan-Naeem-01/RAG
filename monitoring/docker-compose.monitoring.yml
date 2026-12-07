@@ -76,7 +76,28 @@ services:
     environment: { REDIS_ADDR: "redis://redis:6379" }
     networks: [rag]
 
+  # Opt-in forwarder to Grafana Cloud (public live dashboard). Needs GC_* in .env:
+  #   docker compose --profile cloud up -d alloy
+  alloy:
+    image: grafana/alloy:v1.5.1
+    restart: unless-stopped
+    profiles: [cloud]
+    command: ["run", "--server.http.listen-addr=0.0.0.0:12345", "--storage.path=/var/lib/alloy/data", "/etc/alloy/config.alloy"]
+    environment:
+      GC_PROM_URL: ${GC_PROM_URL:-}
+      GC_PROM_USER: ${GC_PROM_USER:-}
+      GC_LOKI_URL: ${GC_LOKI_URL:-}
+      GC_LOKI_USER: ${GC_LOKI_USER:-}
+      GC_TOKEN: ${GC_TOKEN:-}
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy_data:/var/lib/alloy/data
+    depends_on: [prometheus]
+    networks: [rag]
+
 volumes:
+  alloy_data:
   prometheus_data:
   grafana_data:
   loki_data:

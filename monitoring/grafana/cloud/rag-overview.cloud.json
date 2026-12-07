@@ -1,0 +1,1161 @@
+{
+ "uid": "rag-overview",
+ "title": "Insurance RAG \u2014 Overview",
+ "tags": [
+  "rag"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "1m",
+ "time": {
+  "from": "now-24h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "type": "row",
+   "title": "Query traffic & SLOs",
+   "id": 1,
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Throughput (req/s)",
+   "id": 2,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 0,
+    "y": 1
+   },
+   "targets": [
+    {
+     "expr": "sum(rate(rag_requests_total[1m]))",
+     "legendFormat": "total",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    },
+    {
+     "expr": "sum by (status) (rate(rag_requests_total[1m]))",
+     "legendFormat": "{{status}}",
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Latency P50 / P95 / P99",
+   "id": 3,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 8,
+    "y": 1
+   },
+   "targets": [
+    {
+     "expr": "histogram_quantile(0.5, sum by (le) (rate(rag_request_latency_seconds_bucket[1m])))",
+     "legendFormat": "P50",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    },
+    {
+     "expr": "histogram_quantile(0.95, sum by (le) (rate(rag_request_latency_seconds_bucket[1m])))",
+     "legendFormat": "P95",
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    },
+    {
+     "expr": "histogram_quantile(0.99, sum by (le) (rate(rag_request_latency_seconds_bucket[1m])))",
+     "legendFormat": "P99",
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Error rate",
+   "id": 4,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 16,
+    "y": 1
+   },
+   "targets": [
+    {
+     "expr": "sum(rate(rag_requests_total{status=~\"error|rejected\"}[1m])) / clamp_min(sum(rate(rag_requests_total[1m])),1e-9)",
+     "legendFormat": "error %",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "min": 0,
+     "max": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Abstention rate",
+   "id": 5,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 0,
+    "y": 9
+   },
+   "targets": [
+    {
+     "expr": "sum(rate(rag_requests_total{status=\"abstain\"}[5m])) / clamp_min(sum(rate(rag_requests_total[5m])),1e-9)",
+     "legendFormat": "abstain %",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    },
+    {
+     "expr": "sum by (reason) (rate(rag_abstentions_total[5m]))",
+     "legendFormat": "{{reason}} /s",
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Cache hit ratio",
+   "id": 6,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 8,
+    "y": 9
+   },
+   "targets": [
+    {
+     "expr": "sum(rate(rag_cache_total{result=\"hit\"}[5m])) / clamp_min(sum(rate(rag_cache_total[5m])),1e-9)",
+     "legendFormat": "hit ratio",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "In-flight requests per service",
+   "id": 7,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 16,
+    "y": 9
+   },
+   "targets": [
+    {
+     "expr": "sum by (service) (rag_http_in_flight)",
+     "legendFormat": "{{service}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "row",
+   "title": "Pipeline stages",
+   "id": 8,
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 17
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Stage latency P95",
+   "id": 9,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 0,
+    "y": 18
+   },
+   "targets": [
+    {
+     "expr": "histogram_quantile(0.95, sum by (le, stage) (rate(rag_stage_latency_seconds_bucket[1m])))",
+     "legendFormat": "{{stage}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Stage latency avg",
+   "id": 10,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 8,
+    "y": 18
+   },
+   "targets": [
+    {
+     "expr": "sum by (stage) (rate(rag_stage_latency_seconds_sum[1m])) / clamp_min(sum by (stage) (rate(rag_stage_latency_seconds_count[1m])),1e-9)",
+     "legendFormat": "{{stage}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Stage errors",
+   "id": 11,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 16,
+    "y": 18
+   },
+   "targets": [
+    {
+     "expr": "sum by (stage, kind) (rate(rag_stage_errors_total[1m]))",
+     "legendFormat": "{{stage}} {{kind}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Retrieval top score (avg)",
+   "id": 12,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 0,
+    "y": 26
+   },
+   "targets": [
+    {
+     "expr": "sum by (instance) (rate(rag_retrieval_top_score_sum{job=\"retrieval\"}[5m])) / clamp_min(sum by (instance) (rate(rag_retrieval_top_score_count{job=\"retrieval\"}[5m])),1e-9)",
+     "legendFormat": "{{instance}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Requests per replica (load balancing)",
+   "id": 13,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 16,
+    "x": 8,
+    "y": 26
+   },
+   "targets": [
+    {
+     "expr": "sum by (service, instance) (rate(rag_http_requests_total{path!~\"/health|/metrics\"}[1m]))",
+     "legendFormat": "{{service}} {{instance}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "row",
+   "title": "LLM usage & cost",
+   "id": 14,
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 34
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Tokens / s",
+   "id": 15,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 0,
+    "y": 35
+   },
+   "targets": [
+    {
+     "expr": "sum by (type) (rate(rag_llm_tokens_total[1m]))",
+     "legendFormat": "{{type}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Total tokens",
+   "id": 16,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 8,
+    "y": 35
+   },
+   "targets": [
+    {
+     "expr": "sum by (type) (rag_llm_tokens_total)",
+     "legendFormat": "{{type}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Estimated LLM cost (USD)",
+   "id": 17,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 16,
+    "y": 35
+   },
+   "targets": [
+    {
+     "expr": "sum(rag_llm_cost_usd_total)",
+     "legendFormat": "USD",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "currencyUSD"
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "LLM calls by status",
+   "id": 18,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 43
+   },
+   "targets": [
+    {
+     "expr": "sum by (status) (rate(rag_llm_calls_total[1m]))",
+     "legendFormat": "{{status}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "LLM latency P95",
+   "id": 19,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 43
+   },
+   "targets": [
+    {
+     "expr": "histogram_quantile(0.95, sum by (le) (rate(rag_stage_latency_seconds_bucket{stage=\"llm\"}[1m])))",
+     "legendFormat": "llm P95",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "row",
+   "title": "Resources (cAdvisor)",
+   "id": 20,
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 51
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "CPU cores by service",
+   "id": 21,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 0,
+    "y": 52
+   },
+   "targets": [
+    {
+     "expr": "sum by (container_label_com_docker_compose_service) (rate(container_cpu_usage_seconds_total{container_label_com_docker_compose_project=\"insurance-rag\"}[1m]))",
+     "legendFormat": "{{container_label_com_docker_compose_service}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Memory by service",
+   "id": 22,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 12,
+    "x": 12,
+    "y": 52
+   },
+   "targets": [
+    {
+     "expr": "sum by (container_label_com_docker_compose_service) (container_memory_working_set_bytes{container_label_com_docker_compose_project=\"insurance-rag\"})",
+     "legendFormat": "{{container_label_com_docker_compose_service}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "row",
+   "title": "Qdrant",
+   "id": 23,
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 60
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Vectors per collection",
+   "id": 24,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 0,
+    "y": 61
+   },
+   "targets": [
+    {
+     "expr": "max by (collection) (collections_vector_total)",
+     "legendFormat": "{{collection}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    },
+    {
+     "expr": "sum(collections_vector_total) by (instance)",
+     "legendFormat": "{{instance}} total",
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Qdrant REST latency (avg)",
+   "id": 25,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 8,
+    "y": 61
+   },
+   "targets": [
+    {
+     "expr": "avg by (instance) (rest_responses_avg_duration_seconds)",
+     "legendFormat": "{{instance}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Qdrant memory / up",
+   "id": 26,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 16,
+    "y": 61
+   },
+   "targets": [
+    {
+     "expr": "memory_resident_bytes",
+     "legendFormat": "{{instance}} resident",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    },
+    {
+     "expr": "up{job=\"qdrant\"}",
+     "legendFormat": "{{instance}} up",
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "row",
+   "title": "Offline ingestion",
+   "id": 27,
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 69
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Chunks indexed / s",
+   "id": 28,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 0,
+    "y": 70
+   },
+   "targets": [
+    {
+     "expr": "sum(rate(ingest_chunks_total[1m]))",
+     "legendFormat": "chunks/s",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "bargauge",
+   "title": "Documents by status",
+   "id": 29,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 8,
+    "y": 70
+   },
+   "targets": [
+    {
+     "expr": "sum by (status) (ingest_documents_total)",
+     "legendFormat": "{{status}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Failures & queue depth",
+   "id": 30,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "grafanacloud-prom"
+   },
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 16,
+    "y": 70
+   },
+   "targets": [
+    {
+     "expr": "sum by (reason) (ingest_failures_total) or vector(0)",
+     "legendFormat": "fail {{reason}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    },
+    {
+     "expr": "max(ingest_queue_depth)",
+     "legendFormat": "queue",
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "grafanacloud-prom"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "row",
+   "title": "Logs (Loki)",
+   "id": 31,
+   "collapsed": false,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 78
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Errors (all services)",
+   "id": 32,
+   "datasource": {
+    "type": "loki",
+    "uid": "grafanacloud-logs"
+   },
+   "gridPos": {
+    "h": 10,
+    "w": 24,
+    "x": 0,
+    "y": 79
+   },
+   "targets": [
+    {
+     "expr": "{compose_service=~\".+\"} | json | level=~\"ERROR|CRITICAL\"",
+     "legendFormat": "",
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "grafanacloud-logs"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  },
+  {
+   "type": "logs",
+   "title": "Query API logs",
+   "id": 33,
+   "datasource": {
+    "type": "loki",
+    "uid": "grafanacloud-logs"
+   },
+   "gridPos": {
+    "h": 10,
+    "w": 24,
+    "x": 0,
+    "y": 89
+   },
+   "targets": [
+    {
+     "expr": "{compose_service=\"query-api\"} | json",
+     "legendFormat": "",
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "grafanacloud-logs"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    }
+   }
+  }
+ ],
+ "templating": {
+  "list": []
+ },
+ "annotations": {
+  "list": []
+ }
+}
