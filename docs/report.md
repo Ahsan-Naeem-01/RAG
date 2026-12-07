@@ -177,7 +177,7 @@ Notes: the duplicate upload was of a PDF already indexed by the initial scan, wh
 
 ![Qdrant cluster state](screenshots/qdrant_cluster.png)
 *Rendered from the live `/cluster` and `/collections/<name>/cluster` API responses after qdrant-3 rejoined: 3 peers, and every collection has 3 shards with 2 active replicas each on different nodes.*
-- **Live URL:** **[TODO]**
+- **Live URL:** **[TODO: Grafana Cloud public dashboard link]**. Metrics and logs are forwarded by Grafana Alloy (`monitoring/alloy/config.alloy`, compose profile `cloud`); setup in `docs/grafana-cloud.md`.
 
 ## 10. Bonus features implemented
 - **Redis caching** of answers (normalised question + configuration as key).

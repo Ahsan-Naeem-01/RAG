@@ -121,3 +121,16 @@ out = os.path.join(os.path.dirname(__file__), "..", "monitoring", "grafana", "da
 with open(out, "w") as fh:
     json.dump(dash, fh, indent=1)
 print("wrote", os.path.normpath(out), len(panels), "panels")
+
+# Grafana Cloud copy (imported by hand or by scripts/grafana_cloud_import.py): same panels, pointed at
+# the stack's default datasources, and a longer default range so the public link shows recent runs.
+CLOUD_PROM = os.environ.get("GC_PROM_DS_UID", "grafanacloud-prom")
+CLOUD_LOKI = os.environ.get("GC_LOKI_DS_UID", "grafanacloud-logs")
+txt = json.dumps(dash).replace('"uid": "prometheus"', f'"uid": "{CLOUD_PROM}"').replace('"uid": "loki"', f'"uid": "{CLOUD_LOKI}"')
+cloud = json.loads(txt)
+cloud.update({"refresh": "1m", "time": {"from": "now-24h", "to": "now"}})
+out = os.path.join(os.path.dirname(__file__), "..", "monitoring", "grafana", "cloud", "rag-overview.cloud.json")
+os.makedirs(os.path.dirname(out), exist_ok=True)
+with open(out, "w") as fh:
+    json.dump(cloud, fh, indent=1)
+print("wrote", os.path.normpath(out), f"(datasources {CLOUD_PROM}, {CLOUD_LOKI})")
