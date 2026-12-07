@@ -61,7 +61,8 @@
   - No relevant context: spacecraft and life-insurance premium declined by the LLM; Bitcoin and cricket declined by the score threshold.
 - [x] `docs/report.md` written (2026-12-07) from measured results; every grid and load-test number cross-checked against the CSVs. CI regression gate fixed: `OPENAI_API_KEY` (was GROQ), key written into `.env` in CI, thresholds set ~0.1 below the measured baseline (gate passes on current results).
 - [x] Screenshots into `docs/screenshots/` (Grafana overview, LLM + resources, Qdrant + ingestion, Loki, Prometheus alerts, Alertmanager firing, Qdrant cluster); referenced in report section 9. Error-rate panel axis pinned to 0-100%.
-- [ ] Live URL (Cloudflare Tunnel or VM), then push to GitHub
+- [ ] Live URL: Grafana Cloud forwarding (Alloy, profile `cloud`) and import script ready; waiting on GC_* credentials in .env, then share the dashboard publicly and put the link in report section 9 (see docs/grafana-cloud.md)
+- [ ] Push to GitHub
 
 ## Known risks / notes
 - Pinned library versions (fastembed 0.5.1, qdrant-client 1.12.2, ragas 0.2.10, …) need checking at first build.

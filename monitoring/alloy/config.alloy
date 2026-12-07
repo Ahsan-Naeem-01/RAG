@@ -1,0 +1,78 @@
+// Forwards metrics and logs to Grafana Cloud for the public live dashboard.
+// Opt-in: docker compose --profile cloud up -d alloy   (needs the GC_* values in .env)
+// The local Prometheus/Loki/Grafana keep working unchanged; this only copies data out.
+
+// ---------------------------------------------------------------- metrics
+// Pull only the series the dashboard uses from the local Prometheus (keeps us well under
+// the free tier's 10k active series), keeping the original job/instance labels.
+prometheus.scrape "federate" {
+  targets         = [{"__address__" = "prometheus:9090"}]
+  metrics_path    = "/federate"
+  params          = {"match[]" = ["{__name__=~\"rag_.+|ingest_.+|up|collections_vector_total|memory_resident_bytes|rest_responses_avg_duration_seconds|container_cpu_usage_seconds_total|container_memory_working_set_bytes\"}"]}
+  honor_labels    = true
+  scrape_interval = "15s"
+  forward_to      = [prometheus.remote_write.cloud.receiver]
+}
+
+prometheus.remote_write "cloud" {
+  endpoint {
+    url = env("GC_PROM_URL")
+    basic_auth {
+      username = env("GC_PROM_USER")
+      password = env("GC_TOKEN")
+    }
+  }
+}
+
+// ---------------------------------------------------------------- logs
+// Same discovery, labels and JSON parsing as monitoring/promtail/promtail.yml.
+discovery.docker "rag" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "5s"
+  filter {
+    name   = "label"
+    values = ["com.docker.compose.project=insurance-rag"]
+  }
+}
+
+discovery.relabel "rag" {
+  targets = discovery.docker.rag.targets
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "compose_service"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+loki.source.docker "rag" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.rag.output
+  forward_to = [loki.process.rag.receiver]
+}
+
+loki.process "rag" {
+  stage.json {
+    expressions = {level = "level", service = "service", request_id = "request_id"}
+  }
+  stage.labels {
+    values = {level = "", service = ""}
+  }
+  stage.structured_metadata {
+    values = {request_id = ""}
+  }
+  forward_to = [loki.write.cloud.receiver]
+}
+
+loki.write "cloud" {
+  endpoint {
+    url = env("GC_LOKI_URL")
+    basic_auth {
+      username = env("GC_LOKI_USER")
+      password = env("GC_TOKEN")
+    }
+  }
+}
