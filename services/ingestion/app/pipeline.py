@@ -30,6 +30,7 @@ from ragcommon.parsing import (
     policy_type_from_name,
 )
 from ragcommon.qdrant_store import QdrantPool
+from ragcommon.sparse import SPARSE_NAME, avg_len_for, doc_vector
 from tenacity import (
     retry,
     retry_if_exception_type,
@@ -106,7 +107,10 @@ class Ingestor:
             if not chunks:
                 raise InvalidDocumentError("no chunks produced")
             policy_type = policy_type_from_name(filename)
-            self.pool.ensure_collection(collection, self.dim(), self.s.qdrant_shards, self.s.qdrant_replicas)
+            self.pool.ensure_collection(collection, self.dim(), self.s.qdrant_shards, self.s.qdrant_replicas,
+                                        sparse=self.s.hybrid)
+            sparse = self.pool.has_sparse(collection)
+            avg_len = avg_len_for(cs)
 
             prev_doc = self._registry_get(collection, filename)
             version = self._registry_version(collection, filename) + 1
@@ -114,10 +118,15 @@ class Ingestor:
             points: list[models.PointStruct] = []
             for i in range(0, len(chunks), EMBED_BATCH):
                 batch = chunks[i : i + EMBED_BATCH]
-                vecs = self._embed([embedding_text(c.text, policy_type, c.section) for c in batch])
-                for c, v in zip(batch, vecs):
+                texts = [embedding_text(c.text, policy_type, c.section) for c in batch]
+                vecs = self._embed(texts)
+                for c, v, t in zip(batch, vecs, texts):
+                    vector: list[float] | dict = v
+                    if sparse:  # dense (unnamed) + BM25 term weights of the same text
+                        idx, val = doc_vector(t, avg_len)
+                        vector = {"": v, SPARSE_NAME: models.SparseVector(indices=idx, values=val)}
                     points.append(models.PointStruct(
-                        id=point_id(doc_id, c.chunk_idx), vector=v,
+                        id=point_id(doc_id, c.chunk_idx), vector=vector,
                         payload={"text": c.text, "doc_id": doc_id, "file": filename, "policy_type": policy_type,
                                  "page_start": c.page_start, "page_end": c.page_end, "pages": c.pages,
                                  "section": c.section, "chunk_idx": c.chunk_idx, "n_tokens": c.n_tokens,

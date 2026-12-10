@@ -58,7 +58,8 @@ PDF → text (native layer, or fused OCR for scanned pages) → cleaning → str
 gateway → query-api (Redis cache, concurrency limit with fast 503) → **policy routing** → retrieval (query embedding, Qdrant search with failover, optional reranker) → **abstention gate** → generation (numbered excerpts, required citations, bounded retries) → answer with citations and per-stage timings.
 
 - **Abstention, two stages.** (1) If the top retrieval score is below `ABSTAIN_THRESHOLD`, answer with a fixed message without calling the LLM. The threshold of 0.60 was set from the 56 questions: off-topic questions score at most 0.52 and answerable ones at least 0.69. (2) In-domain unanswerable questions score 0.65–0.76, inside the answerable range, so the prompt tells the LLM to reply `INSUFFICIENT_CONTEXT`. Some models decline in prose ("The excerpts do not specify…"); replies of at most 300 characters that open that way are also treated as declines, with no real answer mis-flagged in a 56-question re-run.
-- **Partial answers.** The prompt asks the model to answer the parts of a question the excerpts cover and to name the parts they don't, instead of declining a whole multi-policy question.
+- **Partial answers.** The prompt asks the model to answer the parts of a question the excerpts cover instead of declining a whole multi-policy question. Since prompt v2 (section 6.7), the first sentence answers directly, and a missing item is stated once, as a fact about the policy, not as a remark about "the excerpts".
+- **Hybrid retrieval.** Each chunk has a dense vector and a BM25 sparse vector, and Qdrant applies IDF. The two ranked lists are fused by reciprocal rank (top-8). Exact policy terms such as "flood", "passport" and "deductible" now count, and the dense cosine is still what the abstention gate checks.
 - **Policy routing.** The five policies share vocabulary ("exclusions", "claims"), so pure vector search often returned the right topic from the wrong policy: "home insurance exclusions" got 4 Air Travel chunks. When a question names exactly one policy ("home", "car", "Muhafiz", "abroad"…), retrieval is filtered to that policy's chunks, using a Qdrant payload index. On the 44 answerable questions: applied to 34, never to a cross-policy question; chunks from the right policy rose from 192 to 215 of 220; mean rank of the first correct chunk improved from 1.62 to 1.43. Added latency is effectively none: 24 µs for detection, and the Qdrant search went from 5.3 to 4.8 ms. If the filtered search scores below the threshold, it falls back to all policies.
 - **Context cap.** Excerpts in the prompt are capped at `CONTEXT_MAX_CHARS` (30,000), enough for top-10 512-token chunks or top-5 1,024-token chunks.
 
@@ -92,7 +93,7 @@ Plot: `eval/results/experiments.png`. Cost of the grid: judge $1.09, generation 
 - **The reranker is not worth it on CPU.** It raises precision (0.70 vs 0.56), but the cross-encoder takes about 13 s to score 20 candidates on a 1-CPU retrieval container, and 28 s on average under the evaluator's concurrent load.
 - **Abstention was perfect in every configuration.** The spacecraft and Bitcoin questions were declined, by the LLM and by the score threshold respectively.
 - **Caveats.** With 8 answerable questions, each one is 12.5% of an average, so differences under about 0.1 are within noise. The baseline's relevancy moved from 0.52 to 0.39 between two runs once all five chunks reached the prompt. Ragas also scores answer relevancy 0 for answers it judges non-committal, which includes honest "the excerpts do not cover X" caveats; four of the eight baseline answers (SF02, CC03, XD01, XD02) score 0 for this reason, which pulls relevancy down across all configurations.
-- **Recommended configuration:** 512-token chunks with 20% overlap and top-10. Not run as a combination; this follows from the one-factor results above.
+- **Recommended configuration (first grid):** 512-token chunks with 20% overlap and top-10. Not run as a combination; this follows from the one-factor results above. Superseded by section 6.7 (hybrid retrieval, top-8).
 
 ### 6.4 Bugs the evaluation exposed
 1. The prompt originally capped excerpts at 12,000 characters, so the LLM saw only 4 of 5 chunks at baseline, 2 of 5 with 1,024-token chunks, and 4 of 9 at top-10, while Ragas scored all of them. That made the first grid run invalid (archived in `eval/results/grid_v1_capped/`); the cap is now 30,000.
@@ -103,6 +104,40 @@ Before policy routing and the OCR fix, 39 of 44 answerable questions were answer
 
 ### 6.6 Regression gate
 `.github/workflows/ci.yml` runs the baseline evaluation on demand and `eval/check_regression.py` fails the build if a metric drops below `eval/thresholds.json`. Thresholds are about 0.1 below the measured baseline (the noise level of an 8-question set): faithfulness 0.75, answer relevancy 0.30, context recall 0.45, answer correctness 0.45, abstention accuracy 1.0.
+
+### 6.7 Second grid: answer prompt, evaluation fixes and hybrid retrieval (2026-12-10)
+An analysis of the first grid found three causes of lost points (details in `PROGRESS.md`):
+1. **Answer wording.** 27 of the 64 relevancy scores were exactly 0. Ragas 0.2.10 multiplies relevancy by 0 when its judge calls an answer noncommittal, and 24 of those answers opened with "The excerpts do not…" (prompt rule 3). The ~200-word cap also cut list answers short of the references, while the "mention exclusions" rule added claims nobody asked for.
+2. **Retrieval.** Dense-only bge-small often ranked the answer chunk 3rd or lower. On the 44 answerable questions, an offline benchmark with no LLM calls (gold pages plus a word-overlap proxy for context recall) gave dense MRR 0.80 and proxy recall@5 0.82. Fusing BM25 with dense gave 0.88 and 0.91.
+3. **Evaluation harness.** Ragas received chunk text without the source header (policy, file, page, section) that the LLM saw, and relevancy used strictness 1.
+
+**Changes.**
+- **Prompt v2** (`PROMPT_VERSION=2`; v1 is kept for comparison). The first sentence answers the question, and list questions are answered completely. The answer adds nothing unasked and never talks about "the excerpts". A missing item is stated once, as a fact about the policy. `LLM_MAX_TOKENS` 600 → 1,500, because it also counts reasoning tokens.
+- **Evaluation contexts** now include the source header the LLM saw. Ragas strictness is back to its default of 3.
+- **Hybrid retrieval.**
+  - Each chunk also gets a BM25 sparse vector (`ragcommon.sparse`, pure Python), and Qdrant applies IDF.
+  - Dense and BM25 results are fused by reciprocal rank (k = 60) in collection `policies_c512_o10_hy`.
+  - `score` stays the dense cosine, so the abstention threshold is unchanged. Default `TOP_K` 5 → 8.
+- **Reranker** now runs with `threads=1`. Under the 1-CPU limit, 20 candidates took 12–17 s with onnxruntime's default threads and 5–6 s with one thread.
+
+**Results** (same 10 sample queries, same judge; `eval/results/grid_v2_sample10/`):
+
+| Config | Faithfulness | Relevancy | Ctx precision | Ctx recall | Correctness | Abstention | Avg latency | Prompt tokens |
+|---|---|---|---|---|---|---|---|---|
+| first grid baseline (prompt v1, dense, top-5) | 0.882 | 0.392 | 0.557 | 0.580 | 0.591 | 1.00 | 2.49 s | 2,676 |
+| prompt v2, dense, top-5 | 0.914 | 0.676 | 0.659 | **0.811** | 0.653 | 1.00 | 7.83 s | 2,810 |
+| prompt v2, hybrid, top-5 | 0.925 | **0.771** | **0.673** | 0.670 | 0.632 | 1.00 | 3.95 s | 2,820 |
+| **prompt v2, hybrid, top-8** | 0.952 | 0.762 | 0.663 | 0.757 | **0.783** | 1.00 | 4.12 s | 4,237 |
+| prompt v2, dense, top-8 | **0.969** | 0.675 | 0.610 | 0.850 | 0.678 | 1.00 | 5.31 s | 4,218 |
+
+- **Relevancy.** It rose from 0.39 to 0.68–0.77, and zero scores fell from 27 of 64 to 6 of 32. CC03 is still 0 in every config: the correct answer has to open with "The motor policy does not list specific claim documents", and the judge reads that as noncommittal. XD01 is 0 with dense retrieval only. Hybrid search brings in the international chunks, and then the comparison is answered (0.91–0.93).
+- **Correctness.** Hybrid top-8 is best at 0.78, against 0.68 for dense top-8 and 0.59 in the first grid, with gains on SF02, XD02 and SF01. Dense top-8 has the best faithfulness and recall but weaker correctness on EX01 and XD02.
+- **Recommended configuration: hybrid, top-8, 512-token chunks** (now the default).
+- **Latency.** The higher latencies are OpenAI's, not the pipeline's. Median LLM time was 2.5 s in the first grid and 3.5–7.5 s on this run, with the same answer length (~145 completion tokens). Hybrid retrieval itself adds about 6 ms (median 15 ms vs 9 ms).
+- **Caveats.**
+  - Recall and precision moved with retrieval unchanged (dense top-5: recall 0.58 → 0.81), so part of the gain is the evaluation fix (headed contexts, strictness 3), not the system.
+  - With 8 answerable questions, differences below ~0.1 are noise. Hybrid top-5 recall (0.67) came out below dense top-5 (0.81), which contradicts the offline benchmark.
+  - Prompt v2 was not run with the old evaluation settings, so the prompt and evaluation effects are not separated.
 
 ## 7. Load testing and scalability
 Locust (`loadtest/run_matrix.py`), 60 s per cell, think time 0.5–1.5 s per user, cache off. query-api, retrieval, embedding and generation were scaled together to 1, 2 and 4 replicas. CPU and memory were sampled from `docker stats` during each run.

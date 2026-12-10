@@ -10,3 +10,7 @@ configs:
   topk3:         { collection: policies_c512_o10,  top_k: 3,  rerank: false }
   topk10:        { collection: policies_c512_o10,  top_k: 10, rerank: false }
   rerank:        { collection: policies_c512_o10,  top_k: 5,  rerank: true }
+  # Hybrid retrieval (dense + BM25 sparse vectors, RRF) needs the *_hy collection built with HYBRID=true.
+  hybrid_k5:     { collection: policies_c512_o10_hy, top_k: 5,  rerank: false, hybrid: true }
+  hybrid_k8:     { collection: policies_c512_o10_hy, top_k: 8,  rerank: false, hybrid: true }
+  dense_k8:      { collection: policies_c512_o10_hy, top_k: 8,  rerank: false, hybrid: false }

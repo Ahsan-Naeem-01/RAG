@@ -15,7 +15,7 @@ from ragcommon.config import get_settings
 from ragcommon.logging_setup import setup_logging
 from ragcommon.metrics import LLM_CALLS, LLM_COST, LLM_TOKENS, StageTimer, instrument_app
 from ragcommon.prompting import CONTEXT_MAX_CHARS as DEFAULT_CONTEXT_MAX_CHARS
-from ragcommon.prompting import build_messages, cited_indices, is_abstention, normalize_citations
+from ragcommon.prompting import PROMPT_VERSION, build_messages, cited_indices, is_abstention, normalize_citations
 
 S = get_settings()
 log = setup_logging("generation", S.log_level)
@@ -41,7 +41,7 @@ PRICE_OUT = float(os.getenv("LLM_PRICE_OUTPUT_PER_M", "0.08"))
 PRICE_CACHED = float(os.getenv("LLM_PRICE_CACHED_INPUT_PER_M") or PRICE_IN)
 _temp = os.getenv("LLM_TEMPERATURE", "0.0").strip()
 TEMPERATURE = float(_temp) if _temp else None  # empty = not sent (OpenAI reasoning models accept only the default)
-MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", "600"))  # reasoning models count hidden reasoning tokens here too
+MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", "1500"))  # reasoning models count hidden reasoning tokens here too
 REASONING_EFFORT = os.getenv("LLM_REASONING_EFFORT", "").strip()  # e.g. "low"; empty = not sent
 CONTEXT_MAX_CHARS = int(os.getenv("CONTEXT_MAX_CHARS", str(DEFAULT_CONTEXT_MAX_CHARS)))  # cap on excerpt text in the prompt
 
@@ -146,7 +146,7 @@ async def generate(req: GenerateRequest) -> GenerateResponse:
     LLM_TOKENS.labels("completion", model).inc(ct)
     LLM_COST.labels(model).inc(cost)
     abstained = is_abstention(answer)
-    log.info("generated", extra={"model": model, "prompt_tokens": pt, "cached_tokens": cached,
+    log.info("generated", extra={"model": model, "prompt_version": PROMPT_VERSION, "prompt_tokens": pt, "cached_tokens": cached,
                                  "completion_tokens": ct, "cost_usd": round(cost, 6), "abstained": abstained,
                                  "latency_ms": round(latency * 1000, 1), "attempts": attempts})
     return GenerateResponse(
@@ -158,5 +158,5 @@ async def generate(req: GenerateRequest) -> GenerateResponse:
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok" if API_KEY else "degraded", "provider": PROVIDER, "model": MODEL,
+    return {"status": "ok" if API_KEY else "degraded", "provider": PROVIDER, "model": MODEL, "prompt_version": PROMPT_VERSION,
             "api_key_configured": bool(API_KEY), "replica": socket.gethostname()}
