@@ -138,7 +138,7 @@ Latency stays flat as load grows, because the LLM call dominates (embedding was 
 Read from OpenAI response headers on 2026-12-07 for this account: `gpt-6-luna` and `gpt-4.1-mini` each allow **5,000 requests and 2,000,000 tokens per minute**. At about 2,700 tokens per query, the token limit caps real traffic at about 740 queries per minute (about 12/s), so the real-LLM test stopped at 25 users; 50–100 real users would get HTTP 429. Earlier, on Groq's free tier, the limit was about 8,000 tokens per minute, fewer than three queries a minute.
 
 ### 7.4 Realistic users (real LLM, 10–15 s think time)
-Same setup as 7.2 (2 replicas, 60 s per level, cache off), but each user waits 10–15 s between questions, like a person reading the answer. 724 requests, **0 errors**, 4 LLM retries, cost $0.24. Results: `loadtest/results/real_think10-15_matrix.csv`.
+Same setup as 7.2 (2 replicas, 60 s per level, cache off), but each user waits 10–15 s between questions, like a person reading the answer. 724 requests, **0 errors**, 4 LLM retries, cost $0.24. Results: `loadtest/results/real_think10-15_matrix.csv`; graph: `loadtest/results/real_think10-15_results.png` (`loadtest/plot_realistic.py`).
 
 | Scenario | Users | Requests | req/s | p50 | p95 | p99 |
 |---|---|---|---|---|---|---|
