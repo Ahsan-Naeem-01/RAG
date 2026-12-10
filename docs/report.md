@@ -51,7 +51,7 @@ PDF → text (native layer, or fused OCR for scanned pages) → cleaning → str
 - **Duplicate prevention:** document ID = SHA-256 of the file. Re-uploading the same bytes is skipped (`duplicate`, about 10 ms).
 - **Versioning:** a Redis registry maps file name → document ID. A new version of a file replaces the old chunks.
 - **Extraction versioning:** `EXTRACTION_VERSION` (now 2) is part of a document's identity. The OCR cache is `<doc_id>.v<N>.json`, and chunks carry the version, so after an extraction change the same PDF is re-indexed (`reindexed`) rather than skipped. New chunks are written before stale ones are deleted, so the document never drops out of search.
-- **Online/offline separation:** ingestion runs in its own workers behind a Redis queue, and the online pipeline keeps serving throughout.
+- **Online/offline separation:** ingestion runs in its own workers behind a Redis queue, and the online pipeline keeps serving throughout. Measured in section 8: during a forced re-index of all five documents, 58 of 58 queries succeeded with the correct source.
 - **Measured throughput** (2 workers, OCR cached): the full corpus of 5 documents and 65 chunks indexed in 34.4 s (1.9 chunks/s, 8.7 docs/min); re-indexing took 25.7 s (2.5 chunks/s). OCR of the 20 scanned pages takes about 11 minutes once (3 resolutions per page) and is cached. Scaling across 1/2/4 workers was not measured.
 
 ## 5. Online pipeline
@@ -228,7 +228,7 @@ Same setup as 7.2 (2 replicas, 60 s per level, cache off), but each user waits 1
 OpenAI caches long prompt prefixes automatically and bills cached input tokens at a discount: gpt-6-luna $0.01 instead of $0.10 per 1M, and the gpt-4.1-mini judge $0.10 instead of $0.40 (OpenAI API pricing page, 2026-12-10). Until 2026-12-10 the generation service priced every prompt token at the full rate, so the costs in 7.1–7.4 and the eval tables are **upper bounds**. The load tests repeat the same ~66 questions, and retrieval is deterministic, so almost every prompt is identical to an earlier one: the 7.4 run's 2.08M prompt tokens cost $0.21 at list price but only about $0.02 if cached, and the OpenAI dashboard showed about $0.06 for the whole run. The service now reads `prompt_tokens_details.cached_tokens` from each response and prices those tokens at `LLM_PRICE_CACHED_INPUT_PER_M` (judge: `JUDGE_PRICE_CACHED_INPUT_PER_M`); cached tokens are also logged and exported as `rag_llm_tokens_total{type="prompt_cached"}`. A repeated question now records about $0.00015 instead of $0.00041. Real users repeat themselves less than the test does, so for capacity planning the list price remains the safe estimate.
 
 ## 8. Reliability and fault tolerance
-`faults/run_faults.py`; results in `faults/results/faults_20261207-054517.json`. Scenarios that don't need a real LLM use the mock. The script restores the stack afterwards even if a scenario fails.
+`faults/run_faults.py`; results in `faults/results/faults_20261207-054517.json`, plus the ingestion scenario in `faults/results/faults_20261210-213955.json` (all 8 scenarios re-run and passing). Scenarios that don't need a real LLM use the mock. The script restores the stack afterwards even if a scenario fails.
 
 | Scenario | Expected | Result |
 |---|---|---|
@@ -239,8 +239,9 @@ OpenAI caches long prompt prefixes automatically and bills cached input tokens a
 | Duplicate document | Not re-indexed | **PASS**: `duplicate` |
 | 400 concurrent requests | Served, or rejected fast with 429/503; no crash | **PASS**: all 400 answered in 22.8 s; healthy afterwards |
 | No relevant context | Abstain | **PASS**: 4/4 declined (2 by the threshold, 2 by the LLM) |
+| Ingestion under traffic (section 5.1) | Queries keep succeeding, with the right source, while documents are re-indexed | **PASS**: forced re-index of all 5 documents (66 chunks, 45.9 s) in the live collection while 2 questions alternated, one for a Motor clause and one for an International clause. During the re-index: 58/58 OK, 0 abstentions, 0 answers citing the wrong document. Median/p95 latency 0.63/0.86 s, vs 0.59/0.92 s before and 0.53/0.73 s after |
 
-Notes: the duplicate upload was of a PDF already indexed by the initial scan, which itself showed `indexed` and then `duplicate`. The 400-request burst stayed within capacity, so the 429/503 backpressure paths (nginx `limit_req`/`limit_conn`, query-api's concurrency limit) were not triggered by this test.
+Notes: the ingestion scenario uses `ingestion-cli --force`, which re-indexes documents that are already up to date. Chunks are overwritten in place (deterministic point IDs), and leftovers are deleted only afterwards, so the documents being queried never leave the index. The embedding service is shared by both pipelines, so the small latency rise during the re-index is query embeddings queuing behind batch embedding. The duplicate upload was of a PDF already indexed by the initial scan, which itself showed `indexed` and then `duplicate`. The 400-request burst stayed within capacity, so the 429/503 backpressure paths (nginx `limit_req`/`limit_conn`, query-api's concurrency limit) were not triggered by this test.
 
 ## 9. Monitoring, logging and alerting
 - **Grafana** (`monitoring/grafana/dashboards/rag-overview.json`, generated by `scripts/build_dashboard.py`): throughput; P50/P95/P99 latency; per-stage latency and errors; error, abstention and cache-hit rates; requests per replica; tokens, cost and LLM calls; CPU and memory per service (cAdvisor); Qdrant vectors, latency and memory; ingestion; Loki log panels. All 26 data panels were checked to return data.
