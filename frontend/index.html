@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Policy Assistant</title>
+  <meta name="description" content="Ask questions about the indexed insurance policy wordings. Answers cite the source documents.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm-1 14.6-3.7-3.7 1.4-1.4 2.3 2.3 4.9-4.9 1.4 1.4-6.3 6.3Z"/></svg>
+      </span>
+      <div>
+        <h1>Policy Assistant</h1>
+        <p class="sub">Answers from the insurance policy wordings, with sources</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="true" class="tab">Ask</button>
+      <button role="tab" id="tab-upload" aria-controls="panel-upload" aria-selected="false" class="tab">Upload policy</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ------------------------------------------------------------- chat -->
+    <section id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" class="panel chat-panel">
+      <div id="messages" class="messages" aria-live="polite">
+        <div id="empty" class="empty">
+          <h2>Ask about motor, home, personal accident or travel cover</h2>
+          <p>Each answer is generated only from the policy documents and lists the pages it used.
+             If the documents don't say, the assistant tells you so instead of guessing.</p>
+          <div id="chips" class="chips"></div>
+        </div>
+      </div>
+
+      <form id="ask-form" class="composer" autocomplete="off">
+        <button type="button" id="new-chat" class="ghost" title="Clear the conversation">New chat</button>
+        <div class="input-wrap">
+          <textarea id="question" rows="1" maxlength="2000" placeholder="Ask a question about your policy…"
+                    aria-label="Question"></textarea>
+          <span id="counter" class="counter" hidden></span>
+        </div>
+        <button type="submit" id="send" class="primary" aria-label="Send">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+        </button>
+      </form>
+      <p class="hint">Enter to send · Shift+Enter for a new line · Each question is answered on its own</p>
+    </section>
+
+    <!-- ----------------------------------------------------------- upload -->
+    <section id="panel-upload" role="tabpanel" aria-labelledby="tab-upload" class="panel upload-panel" hidden>
+      <h2>Add a policy document</h2>
+      <p class="muted">Upload a PDF policy wording. It is queued, parsed (with OCR if needed), chunked and indexed by the
+         ingestion workers. It becomes searchable once its status shows <b>indexed</b>.
+         A file that is already in the index shows <b>duplicate</b>.</p>
+
+      <form id="upload-form" class="dropzone" tabindex="0">
+        <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+        <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M19 15v4H5v-4H3v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4h-2ZM11 5.8V16h2V5.8l3.6 3.6L18 8l-6-6-6 6 1.4 1.4L11 5.8Z"/></svg>
+        <p><button type="button" id="pick" class="link">Choose a PDF</button> or drop it here</p>
+        <p class="muted small">Up to 60 MB</p>
+      </form>
+
+      <h3>Uploads this session</h3>
+      <ul id="jobs" class="jobs"><li class="muted small" id="no-jobs">No uploads yet.</li></ul>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
