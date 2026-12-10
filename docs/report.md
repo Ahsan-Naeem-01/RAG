@@ -1,6 +1,6 @@
 # Technical Report: Scalable Insurance RAG System
 
-MLOps Assignment 03. All numbers below were measured on the deployed stack (Docker Desktop on Windows 11, WSL2, 6 CPUs, 10 GB RAM) between 2026-12-02 and 2026-12-07. Raw results are in `eval/results/`, `loadtest/results/` and `faults/results/`.
+MLOps Assignment 03. All numbers below were measured on the deployed stack (Docker Desktop on Windows 11, WSL2, 6 CPUs, 10 GB RAM) between 2026-12-02 and 2026-12-10. Raw results are in `eval/results/`, `loadtest/results/` and `faults/results/`.
 
 ## 1. Problem and scope
 The system answers questions about UBL Insurers policy wordings (motor, home, personal accident, domestic and international air travel): coverage, exclusions, eligibility and claim procedures. Every answer cites its source excerpts, and the system abstains when the documents don't support an answer. The focus is engineering: independently scalable services, observability, reliability and measured quality.
@@ -268,7 +268,7 @@ Notes: the ingestion scenario uses `ingestion-cli --force`, which re-indexes doc
 
 ![Qdrant cluster state](screenshots/qdrant_cluster.png)
 *Rendered from the live `/cluster` and `/collections/<name>/cluster` API responses after qdrant-3 rejoined: 3 peers, and every collection has 3 shards with 2 active replicas each on different nodes.*
-- **Live URL:** **[TODO: Grafana Cloud public dashboard link]**. Metrics and logs are forwarded by Grafana Alloy (`monitoring/alloy/config.alloy`, compose profile `cloud`); setup in `docs/grafana-cloud.md`.
+- **Live URL:** https://scarletwheat733.grafana.net/public-dashboards/5c2b7d20cfd94c69ba2d3a9ea01c0f48 (Grafana Cloud public dashboard "Insurance RAG - Overview", read-only, no login). Metrics and logs are forwarded by Grafana Alloy (`monitoring/alloy/config.alloy`, compose profile `cloud`); setup in `docs/grafana-cloud.md`.
 
 ## 10. Bonus features implemented
 - **Redis caching** of answers (normalised question + configuration as key).
@@ -277,12 +277,20 @@ Notes: the ingestion scenario uses `ingestion-cli --force`, which re-indexes doc
 - **CI with an automated RAG regression gate** (section 6.6).
 
 ## 11. Limitations and improvements
-- **Small evaluation set.** 8 answerable questions make most differences between configurations statistically weak; the 56-question set exists for a larger run.
-- **Relevancy metric vs honest caveats.** Ragas scores caveated partial answers as non-committal. A custom relevancy metric, or a prompt that keeps caveats out of the main answer, would separate the two.
-- **Long definition chunks.** Facts stated in one line of a long definitions section are hard to retrieve. Section-aware chunking of definitions, smaller chunks or hybrid (BM25 + dense) search would help.
-- **Reranker on CPU** is too slow to use. A GPU, a smaller cross-encoder, or reranking fewer candidates would make it viable.
-- **OCR** is still imperfect (misread characters on scanned pages); human-corrected text or a stronger OCR model would raise recall further.
-- **Exact-match cache**: a semantic cache would raise the hit rate.
-- **Single nginx gateway** is a single point of failure; in production it would sit behind a cloud load balancer or a Kubernetes ingress.
-- **No autoscaling** in Docker Compose; Kubernetes with horizontal pod autoscaling is the next step.
+**Addressed during the project** (sections 6.7, 6.8):
+- **Relevancy vs caveats.** Prompt v2 answers first and states a missing item as a fact about the policy, not as a remark about "the excerpts". Zero relevancy scores fell from 27 of 64 to 6 of 32.
+- **Long definition chunks.** Hybrid (BM25 + dense) search and heading-aware chunking now retrieve facts stated in one line of a long section. Example: the International medical-expenses benefit, which dense search alone never ranked in the top 5.
+- **Tables** are extracted row by row, so amounts stay next to what they pay for.
+- **Reranker latency** fell from 12–17 s to 5–6 s for 20 candidates (`threads=1`). That is still too slow to enable on 1 CPU, and hybrid search reaches similar ranking quality in about 6 ms.
+
+**Remaining:**
+- **Small evaluation set.** The Ragas grids use 8 answerable questions, so differences under ~0.1 are noise (SF01 scored correctness 0.96 vs 0.71 on near-identical answers). The 44 verified answerable questions were not scored with Ragas, which would cost about $0.75 per configuration.
+- **Prompt and evaluation effects not separated.** Prompt v2 was never run under the old evaluation settings, so part of the section 6.7 gain is the evaluation fix.
+- **Noncommittal scoring.** CC03 still scores relevancy 0 in every configuration. Its correct answer must say the policy lists no claim documents, and the Ragas judge reads that as noncommittal. A custom relevancy metric would separate honest gaps from evasion.
+- **Cross-document comparisons** (XD01, XD02) need the relevant sections of several policies at once. One retrieval per policy or aspect (query decomposition) would cover them better than a single top-8.
+- **OCR** is still imperfect, with misread characters and glued words on scanned pages. Human-corrected text or a stronger OCR model would raise recall further.
+- **Shared embedding service.** Ingestion and queries use the same embedding replicas: during a full re-index, median query latency rose from 0.59 to 0.63 s. A separate embedding pool for ingestion would isolate them.
+- **Exact-match cache.** A semantic cache would raise the hit rate.
+- **Single nginx gateway** is a single point of failure. In production it would sit behind a cloud load balancer or a Kubernetes ingress.
+- **No autoscaling** in Docker Compose. Kubernetes with horizontal pod autoscaling is the next step.
 - **Not measured:** ingestion scaling across 1/2/4 workers, and load beyond 100 users (needed to show gains from 4 replicas).
