@@ -1,6 +1,6 @@
 {
  "uid": "rag-overview",
- "title": "Insurance RAG \u2014 Overview",
+ "title": "Insurance RAG - Overview",
  "tags": [
   "rag"
  ],
@@ -395,7 +395,7 @@
    },
    "targets": [
     {
-     "expr": "sum by (stage, kind) (rate(rag_stage_errors_total[1m]))",
+     "expr": "sum by (stage, kind) (rate(rag_stage_errors_total[1m])) or vector(0)",
      "legendFormat": "{{stage}} {{kind}}",
      "refId": "A",
      "datasource": {

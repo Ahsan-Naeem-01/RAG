@@ -16,10 +16,10 @@ prometheus.scrape "federate" {
 
 prometheus.remote_write "cloud" {
   endpoint {
-    url = env("GC_PROM_URL")
+    url = sys.env("GC_PROM_URL")
     basic_auth {
-      username = env("GC_PROM_USER")
-      password = env("GC_TOKEN")
+      username = sys.env("GC_PROM_USER")
+      password = sys.env("GC_TOKEN")
     }
   }
 }
@@ -55,6 +55,12 @@ loki.source.docker "rag" {
 }
 
 loki.process "rag" {
+  // On first start Alloy reads each container's whole Docker log; Grafana Cloud rejects
+  // entries older than ~7 days, so only ship recent lines.
+  stage.drop {
+    older_than          = "1h"
+    drop_counter_reason = "too_old"
+  }
   stage.json {
     expressions = {level = "level", service = "service", request_id = "request_id"}
   }
@@ -69,10 +75,10 @@ loki.process "rag" {
 
 loki.write "cloud" {
   endpoint {
-    url = env("GC_LOKI_URL")
+    url = sys.env("GC_LOKI_URL")
     basic_auth {
-      username = env("GC_LOKI_USER")
-      password = env("GC_TOKEN")
+      username = sys.env("GC_LOKI_USER")
+      password = sys.env("GC_TOKEN")
     }
   }
 }

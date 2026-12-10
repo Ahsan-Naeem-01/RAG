@@ -68,10 +68,12 @@ PowerShell: `Invoke-RestMethod localhost:8081/query -Method Post -ContentType ap
 |---|---|
 | http://localhost:8081 | Chatbot UI (static `frontend/`, served by the gateway at `/ui/`) |
 | http://localhost:8081/docs | Query API (Swagger) |
-| http://localhost:3000 | Grafana, dashboard "Insurance RAG — Overview" (anonymous viewer enabled) |
+| http://localhost:3000 | Grafana, dashboard "Insurance RAG - Overview" (anonymous viewer enabled) |
 | http://localhost:9090 | Prometheus (targets, alert rules) |
 | http://localhost:9093 | Alertmanager |
 | http://localhost:6333/dashboard | Qdrant cluster UI |
+
+Live dashboard: metrics and logs are copied to Grafana Cloud by an opt-in Alloy container (`docker compose --profile cloud up -d alloy`); setup in [docs/grafana-cloud.md](docs/grafana-cloud.md).
 
 ## Scaling
 Stateless services have no fixed container names or host ports, so they scale directly:

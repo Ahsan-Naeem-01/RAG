@@ -66,7 +66,7 @@
   - Gateway fixes needed for static files: `include mime.types` (module script was served as text/plain) and `absolute_redirect off` (redirects pointed to the in-container port 8080 instead of 8081).
   - 503 means backpressure ("server busy") or a downstream outage ("generation unavailable"); the UI tells them apart by `detail`. Gateway and query-api both set `X-Request-ID`, so fetch sees "a, a"; the UI takes the first.
   - Verified on the live stack: cited flood answer (Motor p.1), cache badge on repeat, Bitcoin abstains, generation stopped → "service unavailable", PDF upload → `duplicate`. `/query`, `/docs`, `/health`, `/ingest/*` unchanged; 47 tests pass.
-- [ ] Live URL: Grafana Cloud forwarding (Alloy, profile `cloud`) and import script ready; waiting on GC_* credentials in .env, then share the dashboard publicly and put the link in report section 9 (see docs/grafana-cloud.md)
+- [ ] Live URL: Grafana Cloud stack scarletwheat733 receiving metrics + logs (Alloy, profile `cloud`), dashboard imported and all panels checked (2026-12-10). Remaining: Share externally in the UI, put the public link in report section 9
 - [ ] Push to GitHub
 
 ## Known risks / notes
