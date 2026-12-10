@@ -69,6 +69,7 @@ PowerShell: `Invoke-RestMethod localhost:8081/query -Method Post -ContentType ap
 | http://localhost:8081 | Chatbot UI (static `frontend/`, served by the gateway at `/ui/`) |
 | http://localhost:8081/docs | Query API (Swagger) |
 | http://localhost:3000 | Grafana, dashboard "Insurance RAG - Overview" (anonymous viewer enabled) |
+| https://scarletwheat733.grafana.net/public-dashboards/5c2b7d20cfd94c69ba2d3a9ea01c0f48 | Live public copy of that dashboard on Grafana Cloud (needs the `cloud` profile running) |
 | http://localhost:9090 | Prometheus (targets, alert rules) |
 | http://localhost:9093 | Alertmanager |
 | http://localhost:6333/dashboard | Qdrant cluster UI |
