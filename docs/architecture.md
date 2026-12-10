@@ -41,7 +41,7 @@ flowchart LR
 ```
 
 ## Request flow (online)
-1. **Gateway** (nginx) assigns/propagates `X-Request-ID`, rate-limits, and round-robins across `query-api` replicas (Docker DNS, re-resolved every 5 s). It retries another replica on connect errors or 502/503/504.
+1. **Gateway** (nginx) serves the static chatbot UI at `/ui/`, assigns/propagates `X-Request-ID`, rate-limits, and round-robins across `query-api` replicas (Docker DNS, re-resolved every 5 s). It retries another replica on connect errors or 502/503/504.
 2. **query-api** takes a concurrency slot (`MAX_CONCURRENCY`; if none frees up within `QUEUE_TIMEOUT_S` it returns 503 + `Retry-After`) and checks the Redis cache.
 3. **Policy routing** (`ragcommon.routing`): if the question names exactly one policy (e.g. "home", "car", "Muhafiz", "abroad"), query-api restricts retrieval to that `policy_type` (a Qdrant payload index, so no extra latency). Questions naming several policies, or just "travel", are not filtered. If the filtered top score is below `ABSTAIN_THRESHOLD`, it searches all policies instead. Switch: `POLICY_FILTER`; metric `rag_policy_routing_total{decision}`.
 4. **retrieval** embeds the query through **embedding** and searches Qdrant. It round-robins across the 3 nodes and fails over to the next node on error. When reranking is on, it fetches 4×k candidates and reranks them with a cross-encoder.

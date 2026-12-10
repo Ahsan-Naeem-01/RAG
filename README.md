@@ -29,7 +29,8 @@ services/generation   POST /generate       (LLM call, bounded retries, tokens + 
 services/query-api    POST /query          (orchestrator: cache → retrieval → abstain gate → generation → citations)
 services/ingestion    api (/ingest/*), worker (Redis queue consumer), cli (experiment collections)
 services/mock-llm     OpenAI-compatible simulated LLM (configurable latency / failure rate)
-gateway/nginx.conf    load balancer, rate limiting, request-id
+gateway/nginx.conf    load balancer, rate limiting, request-id; serves the chatbot UI
+frontend/             chatbot UI (plain HTML/CSS/JS, no build step): chat with citations, sample questions, PDF upload
 monitoring/           prometheus, alert rules, alertmanager, grafana provisioning + dashboard, loki, promtail
 data/raw              dataset snapshot (5 PDFs)   data/extracted  cached OCR/text   data/manifest.json
 eval/                 questions (56), Ragas runner, experiment grid, results
@@ -56,7 +57,7 @@ Index the dataset (offline pipeline, asynchronous via the Redis queue and worker
 curl -X POST localhost:8081/ingest/scan
 curl localhost:8081/ingest/jobs        # status per file: indexed | duplicate | failed
 ```
-Ask a question:
+Ask a question in the chatbot UI at **http://localhost:8081** (answers with cited sources, sample questions, PDF upload), or from the command line:
 ```bash
 curl -s localhost:8081/query -H "content-type: application/json" \
   -d '{"question":"Does motor insurance cover damage caused by flooding?"}'
@@ -65,6 +66,7 @@ PowerShell: `Invoke-RestMethod localhost:8081/query -Method Post -ContentType ap
 
 | URL | What |
 |---|---|
+| http://localhost:8081 | Chatbot UI (static `frontend/`, served by the gateway at `/ui/`) |
 | http://localhost:8081/docs | Query API (Swagger) |
 | http://localhost:3000 | Grafana, dashboard "Insurance RAG — Overview" (anonymous viewer enabled) |
 | http://localhost:9090 | Prometheus (targets, alert rules) |
