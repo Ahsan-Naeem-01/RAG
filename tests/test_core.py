@@ -275,3 +275,39 @@ def test_hybrid_collection_name():
 
     s = Settings()
     assert s.collection_name(512, 0.1).endswith("_hy") == s.hybrid
+
+
+# ------------------------------------------------------------------ chunking v2: headings and tables
+def test_numbered_and_titled_headings():
+    for s in ("1) Medical expenses and Hospitalization abroad", "8) Loss of Passport:",
+              "Loss of Checked in Baggage (Airline only):", "GENERAL EXCLUSIONS"):
+        assert is_heading(s), s
+    for s in ("The Company shall not be liable for:", "What It Covers?", "1. Accidental Death | 100%",
+              "(2) any claim arising out of any contractual liability", "3) The insured shall notify us."):
+        assert not is_heading(s), s
+
+
+def test_chunk_breaks_at_heading_and_labels_sections(monkeypatch):
+    import ragcommon.chunking as chunking
+
+    monkeypatch.setattr(chunking, "MIN_FILL", 0.35)
+    body = "\n".join(f"the insured shall notify the company of claim {i}." for i in range(12))  # 12 x 9 words
+    pages = [Page(1, f"1) Medical expenses\n{body}\n2) Loss of credit card\n{body}", False)]
+    chunks = chunk_pages(pages, 300, 0.1, words)
+    assert len(chunks) == 2  # 224 words fit in 300, but the second benefit starts a new chunk
+    assert chunks[0].section == "1) Medical expenses" and chunks[1].text.startswith("2) Loss of credit card")
+    assert "Medical" not in chunks[1].text  # no overlap carried across a section break
+    small = chunk_pages([Page(1, "Period of cover:\nshort line\nMaximum Insured Age:\nshort line", False)], 400, 0.1, words)
+    assert len(small) == 1 and small[0].section == "Period of cover / Maximum Insured Age"  # tiny sections are packed together
+
+
+def test_table_rows_keep_cells_together():
+    import pymupdf
+
+    from ragcommon.parsing import _table_rows
+
+    page = pymupdf.open().new_page()
+    for y, (a, b) in enumerate([("Loss of one eye", "50%"), ("Loss of thumb", "17.5%")]):
+        page.insert_text((50, 100 + 20 * y), a)
+        page.insert_text((300, 100 + 20 * y), b)
+    assert _table_rows(page, (0, 0, 600, 800)) == ["Loss of one eye | 50%", "Loss of thumb | 17.5%"]
