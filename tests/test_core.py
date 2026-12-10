@@ -252,3 +252,26 @@ def test_tall_merged_box_does_not_hide_separate_lines():
 
 def test_cache_filename_carries_extraction_version():
     assert cache_filename("abc") == f"abc.v{EXTRACTION_VERSION}.json"
+
+
+# ------------------------------------------------------------------ hybrid retrieval (BM25 sparse vectors)
+def test_sparse_vectors_and_rrf():
+    from ragcommon.sparse import doc_vector, query_vector, rrf, terms
+
+    assert terms("The Flooding of the cars") == ["flood", "car"]
+    qi, qv = query_vector("Does motor insurance cover flooding?")
+    di, dv = doc_vector("Loss by flood, hail or wind. Flood damage to the motor car.", avg_len=10)
+    assert set(qv) == {1.0} and len(qi) == len(set(qi))
+    w = dict(zip(di, dv))
+    flood = query_vector("flood")[0][0]
+    assert flood in qi and flood in w and w[flood] > w[query_vector("hail")[0][0]]  # tf 2 beats tf 1
+    assert query_vector("the of and") == ([], [])
+    fused = rrf([["a", "b", "c"], ["c", "a"]])
+    assert sorted(fused, key=lambda k: -fused[k]) == ["a", "c", "b"]
+
+
+def test_hybrid_collection_name():
+    from ragcommon.config import Settings
+
+    s = Settings()
+    assert s.collection_name(512, 0.1).endswith("_hy") == s.hybrid

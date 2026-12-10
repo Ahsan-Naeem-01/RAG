@@ -46,6 +46,7 @@ class QueryRequest(BaseModel):
     use_cache: bool = True
     include_contexts: bool = Field(default=False, description="Return retrieved excerpts with their source header, as the LLM saw them (used by evaluation)")
     policy_filter: bool | None = Field(default=None, description="Override POLICY_FILTER (experiments)")
+    hybrid: bool | None = Field(default=None, description="Override HYBRID: dense + BM25 fusion (experiments)")
 
 
 class Citation(BaseModel):
@@ -81,7 +82,7 @@ def _filter_enabled(req: QueryRequest) -> bool:
 def _cache_key(req: QueryRequest) -> str:
     norm = " ".join(req.question.lower().split())
     cfg = (f"{req.collection or S.collection_name()}|{req.top_k or S.top_k}|"
-           f"{S.rerank if req.rerank is None else req.rerank}|pf={_filter_enabled(req)}")
+           f"{S.rerank if req.rerank is None else req.rerank}|pf={_filter_enabled(req)}|hy={req.hybrid}")
     return "rag:q:" + hashlib.sha256(f"{cfg}|{norm}".encode()).hexdigest()
 
 
@@ -124,7 +125,7 @@ async def _answer(req: QueryRequest) -> QueryResponse:
     async def retrieve(policy_type: str | None) -> dict:
         return await post_json(client, f"{S.retrieval_url}/retrieve",
                                {"query": req.question, "top_k": req.top_k, "collection": req.collection,
-                                "rerank": req.rerank, "policy_type": policy_type},
+                                "rerank": req.rerank, "policy_type": policy_type, "hybrid": req.hybrid},
                                service="retrieval", retries=S.http_retries, timeout=S.http_timeout_s)
 
     policy = detect_policy_type(req.question) if _filter_enabled(req) else None

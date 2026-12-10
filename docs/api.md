@@ -11,11 +11,12 @@ Request
 ```json
 {
   "question": "Does home insurance cover theft? What conditions apply?",
-  "top_k": 5,              // optional, default TOP_K
+  "top_k": 8,              // optional, default TOP_K (8)
   "rerank": false,         // optional, default RERANK
   "collection": null,      // optional, e.g. "policies_c256_o10" (experiments)
   "use_cache": true,       // optional
   "include_contexts": false,
+  "hybrid": null,          // optional, override HYBRID (dense + BM25 fusion)
   "policy_filter": null    // optional, default POLICY_FILTER (true): restrict search to a single named policy
 }
 ```
@@ -55,7 +56,7 @@ Errors: `400` bad request, with the reason in `detail` (e.g. `unknown collection
 
 ## Internal service APIs (not exposed)
 - `embedding:8000` `POST /embed {"texts": [...], "kind": "query"|"passage"}` → `{vectors, dim, model, replica}`
-- `retrieval:8000` `POST /retrieve {"query", "top_k", "collection", "rerank", "policy_type"}` → `{chunks[], top_score, timings_ms}`; `GET /collections`
+- `retrieval:8000` `POST /retrieve {"query", "top_k", "collection", "rerank", "policy_type", "hybrid"}` → `{chunks[], top_score, mode, timings_ms}` (hybrid = dense + BM25 sparse vectors fused by RRF; `score` stays the dense cosine); `GET /collections`
 - `generation:8000` `POST /generate {"question", "contexts": [...]}` → `{answer, abstained, cited, usage, cost_usd, attempts}`
 - `mock-llm:8000` `POST /v1/chat/completions` (OpenAI-compatible), `POST /admin {"latency_ms", "failure_rate"}`
 - All services: `GET /metrics` (Prometheus), `GET /health`

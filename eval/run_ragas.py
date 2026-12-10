@@ -39,7 +39,8 @@ def load_questions(path: Path) -> list[dict]:
 # ------------------------------------------------------------------ 1. run the system
 async def ask(client: httpx.AsyncClient, sem: asyncio.Semaphore, q: dict, cfg: dict) -> dict:
     payload = {"question": q["question"], "top_k": cfg.get("top_k"), "rerank": cfg.get("rerank"),
-               "collection": cfg.get("collection"), "use_cache": False, "include_contexts": True}
+               "collection": cfg.get("collection"), "hybrid": cfg.get("hybrid"), "use_cache": False,
+               "include_contexts": True}
     async with sem:
         for attempt in range(4):
             t0 = time.perf_counter()
@@ -135,7 +136,7 @@ def summarize(name: str, cfg: dict, rows: list[dict], scores: pd.DataFrame | Non
     abst = [r for r in rows if r["category"] in ABSTAIN_CATS]
     lat = [r["latency_s"] for r in rows if r.get("latency_s") and not r.get("error")]
     out = {
-        "config": name, **{k: cfg.get(k) for k in ("collection", "top_k", "rerank")},
+        "config": name, **{k: cfg.get(k) for k in ("collection", "top_k", "rerank", "hybrid")},
         "n": len(rows), "errors": sum(1 for r in rows if r.get("error")),
         "abstention_accuracy": round(sum(r["abstained"] for r in abst) / max(1, len(abst)), 3),
         "unanswerable_abstain": round(statistics.mean([r["abstained"] for r in abst if r["category"] == "unanswerable"] or [0]), 3),
