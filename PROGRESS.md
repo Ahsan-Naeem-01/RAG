@@ -84,7 +84,7 @@
   - Side collections built for the comparison: `policies_c512_o10_hy_s2` (fill 0.35, 89 chunks), `_s2f60` (71), `_s2f80` (66). Offline benchmark, hybrid recall@8 proxy: v1 0.946 / fill 0.80 0.973 on 44 questions; 0.859 / 0.882 on the sample 8.
   - Ragas on the 10 sample queries (fill 0.80, hybrid top-8; judge $0.17): faithfulness 0.938, relevancy 0.764, precision 0.622, recall 0.756, correctness 0.681 vs 0.952 / 0.762 / 0.663 / 0.757 / 0.783 with v1 chunks. Within judge noise (SF01: same answer, correctness 0.96 vs 0.71).
   - Table check: the 14-day / USD 50,000 COVID-19 premium is now answered (PKR 1,973.25); v1 chunks said no rate was listed.
-  - The default collection `policies_c512_o10_hy` still holds v1 chunks. The ingestion image is rebuilt with v2, so the next ingestion into it re-indexes all 5 documents.
+  - Merged into `dev` and adopted (2026-12-10): default collection `policies_c512_o10_hy` re-indexed (all 5 documents `reindexed`, 66 chunks, every chunk at extraction 3 / chunking 2; second scan all `duplicate`); answer cache cleared; ingestion containers recreated on the new image. Live check: the 14-day COVID-19 premium question answers PKR 1,973.25.
 - [ ] Live URL: Grafana Cloud stack scarletwheat733 receiving metrics + logs (Alloy, profile `cloud`), dashboard imported and all panels checked (2026-12-10). Remaining: Share externally in the UI, put the public link in report section 9
 - [ ] Push to GitHub
 
