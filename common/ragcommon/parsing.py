@@ -26,7 +26,9 @@ MIN_NATIVE_CHARS = 80  # below this a page is treated as scanned and OCR'd
 # named <doc_id>.v<N>.json, chunks carry it in their payload, and ingestion re-indexes documents with an older one.
 #   1: OCR at 200 DPI. Missed whole lines on scanned pages (e.g. the polo/steeplechasing exclusion, PA p.2).
 #   2: OCR at several resolutions, boxes fused (each single resolution misses different lines).
-EXTRACTION_VERSION = 2
+#   3: tables on pages with a text layer rebuilt row by row ("Loss of one eye | 50%"); OCR output unchanged.
+EXTRACTION_VERSION = 3
+OCR_UNCHANGED_SINCE = 2  # OCR'd pages from caches of this version or newer are reused instead of re-OCR'd
 OCR_DPIS: tuple[int, ...] = tuple(int(d) for d in os.getenv("OCR_DPIS", "200,300,400").split(","))
 
 
@@ -127,15 +129,30 @@ _HEADING_KEYWORDS = re.compile(
 )
 
 
+# Benefit and clause titles in the travel wordings are not upper case: "1) Medical expenses and Hospitalization abroad",
+# "8) Loss of Passport:", "Loss of Checked in Baggage (Airline only):", "Exclusions – Accidental Damage to Laptop:".
+_NUMBERED_TITLE = re.compile(r"^\(?\d{1,2}\)\s*[A-Z]")
+_COLON_TITLE = re.compile(r"^[A-Z][^.:;,|]{2,60}:$")
+_SENTENCE_WORDS = re.compile(r"\b(shall|will|not|that|follows|is|are)\b", re.I)
+
+
 def is_heading(line: str) -> bool:
     s = line.strip()
-    if not 4 <= len(s) <= 80 or s.endswith((",", ";")) or len(s.split()) > 10:
+    if not 4 <= len(s) <= 80 or s.endswith((",", ";")) or len(s.split()) > 10 or "|" in s:
         return False
     letters = [c for c in s if c.isalpha()]
     if len(letters) < 4:
         return False
     upper_ratio = sum(c.isupper() for c in letters) / len(letters)
-    return upper_ratio > 0.8 or bool(_HEADING_KEYWORDS.match(s))
+    if upper_ratio > 0.8 or _HEADING_KEYWORDS.match(s):
+        return True
+    if s.endswith("."):  # the patterns below would otherwise catch short numbered sentences
+        return False
+    if _NUMBERED_TITLE.match(s) and len(s.split()) <= 9:
+        return True
+    # "Title:" lines; sentences that end in a colon ("The Company shall not be liable for:") are not titles
+    return bool(_COLON_TITLE.match(s)) and len(s.split()) <= 7 and not _SENTENCE_WORDS.search(s) \
+        and not s.lower().startswith(("what ", "provided"))
 
 
 # ---------------------------------------------------------------- extraction
@@ -221,7 +238,66 @@ def _ocr_page(page, dpis: tuple[int, ...]) -> str:
     return _assemble_lines(_fuse_boxes(passes))
 
 
-def extract_pages(data: bytes, ocr_dpis: tuple[int, ...] = OCR_DPIS, enable_ocr: bool = True) -> list[Page]:
+_COL_GAP_PT = 12.0  # horizontal gap (points) between words that marks a new table column
+
+
+def _table_rows(page, bbox) -> list[str]:
+    """Rebuild a table as one line per visual row, cells separated by ' | '.
+
+    PyMuPDF's plain text puts every cell on its own line, so "Loss of one eye" and its "50%" end up on separate
+    lines and the pairing is lost; its cell extraction merges cells on these PDFs. Grouping the words inside the
+    table's box by baseline and splitting on wide horizontal gaps keeps each benefit next to its amount."""
+    words = [w for w in page.get_text("words") if pymupdf_rect_contains(bbox, w)]
+    words.sort(key=lambda w: ((w[1] + w[3]) / 2, w[0]))
+    rows: list[list[tuple]] = []
+    for w in words:
+        yc, h = (w[1] + w[3]) / 2, w[3] - w[1]
+        if rows and abs(yc - (rows[-1][0][1] + rows[-1][0][3]) / 2) <= 0.5 * h:
+            rows[-1].append(w)
+        else:
+            rows.append([w])
+    out = []
+    for row in rows:
+        row.sort(key=lambda w: w[0])
+        line = row[0][4]
+        for prev, w in zip(row, row[1:]):
+            line += (" | " if w[0] - prev[2] > _COL_GAP_PT else " ") + w[4]
+        out.append(line.replace("", "").strip(" |"))
+    return [r for r in out if r]
+
+
+def pymupdf_rect_contains(bbox, w) -> bool:
+    """True when the centre of word box `w` (x0, y0, x1, y1, ...) lies inside `bbox` (x0, y0, x1, y1)."""
+    cx, cy = (w[0] + w[2]) / 2, (w[1] + w[3]) / 2
+    return bbox[0] <= cx <= bbox[2] and bbox[1] <= cy <= bbox[3]
+
+
+def _native_page_text(page) -> str:
+    """Text of a page with a text layer; detected tables are rewritten row by row (see _table_rows)."""
+    try:
+        tables = [tuple(t.bbox) for t in page.find_tables().tables]
+    except Exception:  # table detection is best effort
+        tables = []
+    if not tables:
+        return page.get_text("text") or ""
+    parts: list[str] = []
+    emitted: set[int] = set()
+    for b in page.get_text("blocks"):  # creation order, like get_text("text")
+        x0, y0, x1, y1, text = b[:5]
+        if b[6] != 0:  # image block
+            continue
+        hit = next((i for i, t in enumerate(tables) if pymupdf_rect_contains(t, (x0, y0, x1, y1))), None)
+        if hit is None:
+            parts.append(text)
+        elif hit not in emitted:  # the whole table replaces its first block
+            emitted.add(hit)
+            parts.append("\n".join(_table_rows(page, tables[hit])) + "\n")
+    return "".join(parts)
+
+
+def extract_pages(data: bytes, ocr_dpis: tuple[int, ...] = OCR_DPIS, enable_ocr: bool = True,
+                  ocr_pages: dict[int, Page] | None = None) -> list[Page]:
+    """`ocr_pages`: already OCR'd pages (by page number) to reuse; OCR takes ~30 s per scanned page."""
     import pymupdf
 
     if not data.startswith(b"%PDF"):
@@ -237,7 +313,10 @@ def extract_pages(data: bytes, ocr_dpis: tuple[int, ...] = OCR_DPIS, enable_ocr:
     for i, p in enumerate(doc, start=1):
         native = p.get_text("text") or ""
         if len(native.strip()) >= MIN_NATIVE_CHARS or not enable_ocr:
-            pages.append(Page(i, clean_text(native), ocr=False))
+            pages.append(Page(i, clean_text(_native_page_text(p)), ocr=False))
+            continue
+        if ocr_pages and i in ocr_pages:
+            pages.append(ocr_pages[i])
             continue
         pages.append(Page(i, clean_text(_ocr_page(p, ocr_dpis), fix_glued=True), ocr=True))
     if not any(pg.text.strip() for pg in pages):
@@ -249,14 +328,26 @@ def cache_filename(doc_id: str) -> str:
     return f"{doc_id}.v{EXTRACTION_VERSION}.json"
 
 
+def _cached_ocr_pages(cache_dir: str, doc_id: str) -> dict[int, Page]:
+    """OCR'd pages from an older cache whose OCR output is still current (see OCR_UNCHANGED_SINCE)."""
+    for v in range(EXTRACTION_VERSION - 1, OCR_UNCHANGED_SINCE - 1, -1):
+        path = os.path.join(cache_dir, f"{doc_id}.v{v}.json")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as fh:
+                return {p["page"]: Page(**p) for p in json.load(fh)["pages"] if p["ocr"]}
+    return {}
+
+
 def extract_pages_cached(data: bytes, doc_id: str, cache_dir: str | None) -> list[Page]:
     """Extract pages, reusing `<cache_dir>/<doc_id>.v<EXTRACTION_VERSION>.json` if present."""
+    ocr_pages: dict[int, Page] = {}
     if cache_dir:
         path = os.path.join(cache_dir, cache_filename(doc_id))
         if os.path.exists(path):
             with open(path, encoding="utf-8") as fh:
                 return [Page(**p) for p in json.load(fh)["pages"]]
-    pages = extract_pages(data)
+        ocr_pages = _cached_ocr_pages(cache_dir, doc_id)
+    pages = extract_pages(data, ocr_pages=ocr_pages)
     if cache_dir:
         os.makedirs(cache_dir, exist_ok=True)
         tmp = path + ".tmp"

@@ -139,6 +139,43 @@ An analysis of the first grid found three causes of lost points (details in `PRO
   - With 8 answerable questions, differences below ~0.1 are noise. Hybrid top-5 recall (0.67) came out below dense top-5 (0.81), which contradicts the offline benchmark.
   - Prompt v2 was not run with the old evaluation settings, so the prompt and evaluation effects are not separated.
 
+### 6.8 Heading-aware chunking and table rows (2026-12-10)
+**Problems.**
+- The heading detector only recognised ALL-CAPS lines. The travel policies' benefit titles ("1) Medical expenses and Hospitalization abroad", "8) Loss of Passport:") were therefore missed, and 14 of 24 International chunks carried the label "CONDITIONS AND LIMITATIONS FOR DELAYED DEPARTURE".
+- Tables were flattened one cell per line, so the COVID-19 premium table became a column of loose numbers.
+
+**Changes.**
+- **Headings** (`parsing.is_heading`). Numbered titles and short "Title:" lines now count as headings; sentences ending in a colon do not.
+- **Chunking** (`CHUNKING_VERSION = 2`).
+  - A heading starts a new chunk once the current chunk is at least 80% of the chunk size, and no overlap is carried across that break.
+  - A chunk's label lists every section it covers (`Serious illness / Injury / Cover trip`).
+- **Tables** (`EXTRACTION_VERSION = 3`).
+  - On pages with a text layer, the words inside each table PyMuPDF detects are regrouped into visual rows, with ` | ` between cells.
+  - Example row: "Loss of one eye | 50%".
+  - Scanned pages reuse their cached OCR, so nothing is re-OCR'd.
+- **Re-indexing.** Ingestion re-indexes a document when its stored extraction or chunking version is older. It then deletes leftover chunks by `chunk_idx`.
+
+**Minimum fill.** The fill before a heading may close a chunk was chosen with the offline retrieval benchmark: hybrid search, word-overlap proxy for context recall at top-8, 44 answerable questions / 8 sample questions.
+
+| Chunking | Chunks | Mean tokens | MRR (44) | Recall@8 proxy (44) | Recall@8 proxy (8) |
+|---|---|---|---|---|---|
+| v1 (current) | 65 | 504 | 0.877 | 0.946 | 0.859 |
+| v2, fill 0.35 | 89 | 364 | 0.892 | 0.935 | 0.714 |
+| v2, fill 0.60 | 71 | 460 | 0.877 | 0.915 | 0.764 |
+| **v2, fill 0.80** | 66 | 499 | 0.866 | **0.973** | **0.882** |
+
+A low fill ranks better but makes smaller chunks, and 8 of them cover less of a long reference.
+
+**Ragas, 10 sample queries, hybrid top-8** (`eval/results/grid_v3_sample10/`):
+
+| Chunking | Faithfulness | Relevancy | Precision | Recall | Correctness |
+|---|---|---|---|---|---|
+| v1 | 0.952 | 0.762 | 0.663 | 0.757 | 0.783 |
+| v2, fill 0.80 | 0.938 | 0.764 | 0.622 | 0.756 | 0.681 |
+
+- **No measurable Ragas gain.** The differences are within the judge's noise. SF01 received almost the same one-sentence answer from both collections ("Yes. The motor policy covers loss of or damage to the car… caused by flood [1]"), yet scored correctness 0.96 vs 0.71 and faithfulness 1.0 vs 0.5. Per-question recall was equal or higher for 7 of 8 questions.
+- **Where it does help: table questions.** "What COVID-19 premium applies for a 14-day international trip with a USD 50,000 medical limit?" is now answered correctly (PKR 1,973.25). With v1 chunks the model said the policy lists no 14-day rate.
+
 ## 7. Load testing and scalability
 Locust (`loadtest/run_matrix.py`), 60 s per cell, think time 0.5–1.5 s per user, cache off. query-api, retrieval, embedding and generation were scaled together to 1, 2 and 4 replicas. CPU and memory were sampled from `docker stats` during each run.
 

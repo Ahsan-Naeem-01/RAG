@@ -14,3 +14,5 @@ configs:
   hybrid_k5:     { collection: policies_c512_o10_hy, top_k: 5,  rerank: false, hybrid: true }
   hybrid_k8:     { collection: policies_c512_o10_hy, top_k: 8,  rerank: false, hybrid: true }
   dense_k8:      { collection: policies_c512_o10_hy, top_k: 8,  rerank: false, hybrid: false }
+  # Heading-aware chunking v2 + table rows (extraction v3), built with QDRANT_COLLECTION=policies_c512_o10_hy_s2f80.
+  hybrid_k8_headings: { collection: policies_c512_o10_hy_s2f80, top_k: 8, rerank: false, hybrid: true }
