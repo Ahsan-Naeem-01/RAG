@@ -78,7 +78,7 @@ panel("In-flight requests per service", [("sum by (service) (rag_http_in_flight)
 row("Pipeline stages")
 panel("Stage latency P95", [("histogram_quantile(0.95, sum by (le, stage) (rate(rag_stage_latency_seconds_bucket[1m])))", "{{stage}}")], unit="s")
 panel("Stage latency avg", [("sum by (stage) (rate(rag_stage_latency_seconds_sum[1m])) / clamp_min(sum by (stage) (rate(rag_stage_latency_seconds_count[1m])),1e-9)", "{{stage}}")], unit="s")
-panel("Stage errors", [("sum by (stage, kind) (rate(rag_stage_errors_total[1m]))", "{{stage}} {{kind}}")], unit="reqps")
+panel("Stage errors", [("sum by (stage, kind) (rate(rag_stage_errors_total[1m])) or vector(0)", "{{stage}} {{kind}}")], unit="reqps")
 panel("Retrieval top score (avg)", [("sum by (instance) (rate(rag_retrieval_top_score_sum{job=\"retrieval\"}[5m])) / clamp_min(sum by (instance) (rate(rag_retrieval_top_score_count{job=\"retrieval\"}[5m])),1e-9)", "{{instance}}")])
 panel("Requests per replica (load balancing)", [("sum by (service, instance) (rate(rag_http_requests_total{path!~\"/health|/metrics\"}[1m]))", "{{service}} {{instance}}")], unit="reqps", w=16)
 
@@ -113,7 +113,7 @@ panel("Query API logs", [("{compose_service=\"query-api\"} | json", "")], kind="
 newline()
 
 dash = {
-    "uid": "rag-overview", "title": "Insurance RAG — Overview", "tags": ["rag"], "timezone": "browser",
+    "uid": "rag-overview", "title": "Insurance RAG - Overview", "tags": ["rag"], "timezone": "browser",
     "schemaVersion": 39, "version": 1, "refresh": "10s", "time": {"from": "now-30m", "to": "now"},
     "panels": panels, "templating": {"list": []}, "annotations": {"list": []},
 }
