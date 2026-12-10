@@ -39,7 +39,8 @@ def load_questions(path: Path) -> list[dict]:
 # ------------------------------------------------------------------ 1. run the system
 async def ask(client: httpx.AsyncClient, sem: asyncio.Semaphore, q: dict, cfg: dict) -> dict:
     payload = {"question": q["question"], "top_k": cfg.get("top_k"), "rerank": cfg.get("rerank"),
-               "collection": cfg.get("collection"), "use_cache": False, "include_contexts": True}
+               "collection": cfg.get("collection"), "hybrid": cfg.get("hybrid"), "use_cache": False,
+               "include_contexts": True}
     async with sem:
         for attempt in range(4):
             t0 = time.perf_counter()
@@ -113,7 +114,9 @@ def ragas_score(rows: list[dict]) -> tuple[pd.DataFrame, dict]:
         {"user_input": r["question"], "response": r["answer"], "retrieved_contexts": r["contexts"] or [""],
          "reference": r["reference"]} for r in rows
     ])
-    metrics = [Faithfulness(), ResponseRelevancy(strictness=1),  # strictness=1: Groq does not support n>1
+    # Ragas default strictness=3 (3 regenerated questions, cosine averaged). Groq rejected n>1, so the first grid used 1;
+    # set RAGAS_STRICTNESS=1 to reproduce it. In Ragas 0.2.10 any noncommittal verdict among the 3 still zeroes the score.
+    metrics = [Faithfulness(), ResponseRelevancy(strictness=int(os.getenv("RAGAS_STRICTNESS", "3"))),
                LLMContextPrecisionWithReference(), LLMContextRecall(), AnswerCorrectness()]
     res = evaluate(ds, metrics=metrics, llm=llm, embeddings=emb, raise_exceptions=False, show_progress=True,
                    callbacks=[usage],
@@ -133,7 +136,7 @@ def summarize(name: str, cfg: dict, rows: list[dict], scores: pd.DataFrame | Non
     abst = [r for r in rows if r["category"] in ABSTAIN_CATS]
     lat = [r["latency_s"] for r in rows if r.get("latency_s") and not r.get("error")]
     out = {
-        "config": name, **{k: cfg.get(k) for k in ("collection", "top_k", "rerank")},
+        "config": name, **{k: cfg.get(k) for k in ("collection", "top_k", "rerank", "hybrid")},
         "n": len(rows), "errors": sum(1 for r in rows if r.get("error")),
         "abstention_accuracy": round(sum(r["abstained"] for r in abst) / max(1, len(abst)), 3),
         "unanswerable_abstain": round(statistics.mean([r["abstained"] for r in abst if r["category"] == "unanswerable"] or [0]), 3),
@@ -143,6 +146,7 @@ def summarize(name: str, cfg: dict, rows: list[dict], scores: pd.DataFrame | Non
         "p95_latency_s": round(sorted(lat)[int(0.95 * (len(lat) - 1))], 3) if lat else None,
         "avg_prompt_tokens": round(statistics.mean([r.get("prompt_tokens", 0) for r in rows]), 1),
         "total_cost_usd": round(sum(r.get("cost_usd", 0) for r in rows), 6),
+        "ragas_strictness": int(os.getenv("RAGAS_STRICTNESS", "3")),
         **(judge or {}),
     }
     if scores is not None:
