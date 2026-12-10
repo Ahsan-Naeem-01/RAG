@@ -85,8 +85,9 @@
   - Ragas on the 10 sample queries (fill 0.80, hybrid top-8; judge $0.17): faithfulness 0.938, relevancy 0.764, precision 0.622, recall 0.756, correctness 0.681 vs 0.952 / 0.762 / 0.663 / 0.757 / 0.783 with v1 chunks. Within judge noise (SF01: same answer, correctness 0.96 vs 0.71).
   - Table check: the 14-day / USD 50,000 COVID-19 premium is now answered (PKR 1,973.25); v1 chunks said no rate was listed.
   - Merged into `dev` and adopted (2026-12-10): default collection `policies_c512_o10_hy` re-indexed (all 5 documents `reindexed`, 66 chunks, every chunk at extraction 3 / chunking 2; second scan all `duplicate`); answer cache cleared; ingestion containers recreated on the new image. Live check: the 14-day COVID-19 premium question answers PKR 1,973.25.
+- [x] Ingestion-under-traffic fault scenario (2026-12-10, section 5.1 "online availability during ingestion"; branch `test/ingest-under-traffic`). `run_faults.py --only ingest` force re-indexes all 5 documents in the live collection (`ingestion-cli --force`, new flag) while two questions alternate (Motor flood, International passport) on the mock LLM. Result: 45.9 s re-index, during it 58/58 OK, 0 abstentions, 0 wrong sources; p50 0.63 s vs 0.59 before / 0.53 after. Full suite re-run: 8/8 PASS (`faults/results/faults_20261210-213955.json`). First attempt mis-parsed the CLI output (JSON log lines) and reported 0 documents; now parsed from the "ingest result" log lines. Report section 8.
 - [ ] Live URL: Grafana Cloud stack scarletwheat733 receiving metrics + logs (Alloy, profile `cloud`), dashboard imported and all panels checked (2026-12-10). Remaining: Share externally in the UI, put the public link in report section 9
-- [ ] Push to GitHub
+- [x] Pushed to GitHub (2026-12-10): https://github.com/Ahsan-Naeem-01/RAG, all branches and tags through v1.0.5. Unused comparison collections `policies_c512_o10_hy_s2` and `_s2f60` deleted from Qdrant (`_s2f80` kept for the `hybrid_k8_headings` experiment config).
 
 ## Known risks / notes
 - Pinned library versions (fastembed 0.5.1, qdrant-client 1.12.2, ragas 0.2.10, …) need checking at first build.
