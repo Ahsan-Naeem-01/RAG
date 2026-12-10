@@ -7,6 +7,8 @@ import threading
 
 from qdrant_client import QdrantClient, models
 
+from .sparse import SPARSE_NAME
+
 log = logging.getLogger(__name__)
 
 
@@ -34,7 +36,7 @@ class QdrantPool:
         assert last_exc is not None
         raise last_exc
 
-    def ensure_collection(self, name: str, dim: int, shards: int, replicas: int) -> None:
+    def ensure_collection(self, name: str, dim: int, shards: int, replicas: int, sparse: bool = False) -> None:
         if self.call("collection_exists", name):
             return
         try:
@@ -42,6 +44,8 @@ class QdrantPool:
                 "create_collection",
                 collection_name=name,
                 vectors_config=models.VectorParams(size=dim, distance=models.Distance.COSINE, on_disk=False),
+                sparse_vectors_config=(
+                    {SPARSE_NAME: models.SparseVectorParams(modifier=models.Modifier.IDF)} if sparse else None),
                 shard_number=shards,
                 replication_factor=replicas,
                 write_consistency_factor=1,
@@ -56,6 +60,11 @@ class QdrantPool:
             if "already exists" in str(exc).lower():
                 return
             raise
+
+    def has_sparse(self, collection: str) -> bool:
+        """True when the collection was created with the BM25 sparse vector (hybrid search possible)."""
+        info = self.call("get_collection", collection)
+        return SPARSE_NAME in (info.config.params.sparse_vectors or {})
 
     def doc_exists(self, collection: str, doc_id: str) -> bool:
         if not self.call("collection_exists", collection):

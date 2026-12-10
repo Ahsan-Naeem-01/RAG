@@ -113,6 +113,17 @@ def test_llm_abstention_detection_and_citations():
     assert cited_indices("Covered [2] and [1][2], not [9].", 3) == [1, 0]
 
 
+def test_prompt_v2_rules_and_versions():
+    from ragcommon.prompting import PROMPTS, SYSTEM_PROMPT_V2, context_with_source
+
+    assert PROMPTS["1"] != PROMPTS["2"] and ABSTAIN_TOKEN in SYSTEM_PROMPT_V2
+    assert "max ~200 words" not in SYSTEM_PROMPT_V2  # list questions need complete answers
+    msgs = build_messages("q", [{"text": "t", "file": "f.pdf", "page_start": 1}], system_prompt=PROMPTS["1"])
+    assert msgs[0]["content"] == PROMPTS["1"]
+    c = {"text": " Flood is covered. ", "policy_label": "Motor", "file": "m.pdf", "page_start": 1, "section": "SECTION I"}
+    assert context_with_source(c) == "(Motor, m.pdf p.1, SECTION I)\nFlood is covered."
+
+
 def test_prompt_contains_numbered_context():
     msgs = build_messages("Is theft covered?", [{"text": "Theft is covered.", "policy_type": "home", "file": "h.pdf", "page_start": 2}])
     assert msgs[0]["role"] == "system" and ABSTAIN_TOKEN in msgs[0]["content"]
@@ -241,3 +252,26 @@ def test_tall_merged_box_does_not_hide_separate_lines():
 
 def test_cache_filename_carries_extraction_version():
     assert cache_filename("abc") == f"abc.v{EXTRACTION_VERSION}.json"
+
+
+# ------------------------------------------------------------------ hybrid retrieval (BM25 sparse vectors)
+def test_sparse_vectors_and_rrf():
+    from ragcommon.sparse import doc_vector, query_vector, rrf, terms
+
+    assert terms("The Flooding of the cars") == ["flood", "car"]
+    qi, qv = query_vector("Does motor insurance cover flooding?")
+    di, dv = doc_vector("Loss by flood, hail or wind. Flood damage to the motor car.", avg_len=10)
+    assert set(qv) == {1.0} and len(qi) == len(set(qi))
+    w = dict(zip(di, dv))
+    flood = query_vector("flood")[0][0]
+    assert flood in qi and flood in w and w[flood] > w[query_vector("hail")[0][0]]  # tf 2 beats tf 1
+    assert query_vector("the of and") == ([], [])
+    fused = rrf([["a", "b", "c"], ["c", "a"]])
+    assert sorted(fused, key=lambda k: -fused[k]) == ["a", "c", "b"]
+
+
+def test_hybrid_collection_name():
+    from ragcommon.config import Settings
+
+    s = Settings()
+    assert s.collection_name(512, 0.1).endswith("_hy") == s.hybrid

@@ -28,11 +28,14 @@ class Settings:
     chunk_overlap: float = field(default_factory=lambda: _f("CHUNK_OVERLAP", 0.10))
 
     # retrieval
-    top_k: int = field(default_factory=lambda: _i("TOP_K", 5))
+    top_k: int = field(default_factory=lambda: _i("TOP_K", 8))
     rerank: bool = field(default_factory=lambda: _b("RERANK"))
     rerank_model: str = field(default_factory=lambda: os.getenv("RERANK_MODEL", "Xenova/ms-marco-MiniLM-L-6-v2"))
     abstain_threshold: float = field(default_factory=lambda: _f("ABSTAIN_THRESHOLD", 0.60))
     policy_filter: bool = field(default_factory=lambda: _b("POLICY_FILTER", "true"))  # see ragcommon.routing
+    # BM25 sparse vectors + dense, fused by RRF (ragcommon.sparse). New collections get the sparse vector and a "_hy"
+    # suffix; dense-only collections (the first experiment grid) keep working and are searched dense-only.
+    hybrid: bool = field(default_factory=lambda: _b("HYBRID", "true"))
 
     # qdrant
     qdrant_urls: tuple[str, ...] = field(
@@ -64,7 +67,7 @@ class Settings:
             return self.collection
         cs = chunk_size or self.chunk_size
         ov = self.chunk_overlap if overlap is None else overlap
-        return f"policies_c{cs}_o{int(round(ov * 100))}"
+        return f"policies_c{cs}_o{int(round(ov * 100))}" + ("_hy" if self.hybrid else "")
 
 
 def get_settings() -> Settings:
