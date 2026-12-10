@@ -7,6 +7,7 @@ tokenizer so "512 tokens" means 512 model tokens; falls back to a word-based est
 from __future__ import annotations
 
 import logging
+import os
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -15,6 +16,15 @@ from typing import Callable, Iterable
 from .parsing import Page, is_heading
 
 log = logging.getLogger(__name__)
+
+# Bump when chunk boundaries or labels change; stored in each chunk so ingestion re-indexes older chunks.
+#   1: pack lines up to chunk_size, label = section of the first line.
+#   2: also start a new chunk at a heading once the current one is MIN_FILL full (no overlap across that break);
+#      label = every section the chunk touches. MIN_FILL 0.80 (0.35 and 0.60 made more, smaller chunks and lower
+#      recall at top-8 in the offline benchmark). Numbered/titled benefit headings are detected (parsing.is_heading).
+CHUNKING_VERSION = 2
+MIN_FILL = float(os.getenv("CHUNK_MIN_FILL", "0.80"))  # fraction of chunk_size a chunk must reach before a heading may close it
+MAX_LABEL = 120
 
 POLICY_LABELS = {
     "motor": "Motor (Private Car) Insurance Policy",
@@ -42,6 +52,7 @@ class _Unit:
     page: int
     section: str
     n_tokens: int
+    heading: bool = False
 
 
 @lru_cache(maxsize=4)
@@ -68,8 +79,11 @@ def _units(pages: Iterable[Page], count: Callable[[str], int], max_unit: int) ->
             line = line.strip()
             if not line:
                 continue
-            if is_heading(line):
+            heading = is_heading(line)
+            if heading:
                 section = line[:80]
+                units.append(_Unit(line, pg.page, section, count(line), heading=True))
+                continue
             pieces = _SENT_RE.split(line) if count(line) > max_unit else [line]
             for piece in pieces:
                 n = count(piece)
@@ -107,12 +121,13 @@ def chunk_pages(
         if not text:
             return
         pgs = sorted({u.page for u in buf})
-        # section of the first unit that has one (chunk may start mid-section)
-        section = next((u.section for u in buf if u.section), "")
-        chunks.append(Chunk(len(chunks), text, pgs[0], pgs[-1], section, buf_tokens, pgs))
+        chunks.append(Chunk(len(chunks), text, pgs[0], pgs[-1], _label(buf), buf_tokens, pgs))
 
     for u in units:
-        if buf and buf_tokens + u.n_tokens > chunk_size:
+        if u.heading and buf and buf_tokens >= MIN_FILL * chunk_size:
+            emit()  # a new section starts a new chunk; no overlap carried across the section break
+            buf, buf_tokens = [], 0
+        elif buf and buf_tokens + u.n_tokens > chunk_size:
             emit()
             # carry trailing units as overlap
             carry: list[_Unit] = []
@@ -128,6 +143,16 @@ def chunk_pages(
     if buf and (not chunks or buf_tokens > overlap_tokens):
         emit()
     return chunks
+
+
+def _label(buf: list[_Unit]) -> str:
+    """Sections a chunk covers, in order ('A / B / C'), so the label is true for every part of the chunk."""
+    seen: list[str] = []
+    for u in buf:
+        if u.section and u.section not in seen:
+            seen.append(u.section)
+    label = " / ".join(s.rstrip(":").strip() for s in seen)
+    return label if len(label) <= MAX_LABEL else label[: MAX_LABEL - 1].rstrip() + "…"
 
 
 def embedding_text(chunk_text: str, policy_type: str, section: str = "") -> str:
