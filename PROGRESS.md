@@ -86,7 +86,7 @@
   - Table check: the 14-day / USD 50,000 COVID-19 premium is now answered (PKR 1,973.25); v1 chunks said no rate was listed.
   - Merged into `dev` and adopted (2026-12-10): default collection `policies_c512_o10_hy` re-indexed (all 5 documents `reindexed`, 66 chunks, every chunk at extraction 3 / chunking 2; second scan all `duplicate`); answer cache cleared; ingestion containers recreated on the new image. Live check: the 14-day COVID-19 premium question answers PKR 1,973.25.
 - [ ] Live URL: Grafana Cloud stack scarletwheat733 receiving metrics + logs (Alloy, profile `cloud`), dashboard imported and all panels checked (2026-12-10). Remaining: Share externally in the UI, put the public link in report section 9
-- [ ] Push to GitHub
+- [x] Pushed to GitHub (2026-12-10): https://github.com/Ahsan-Naeem-01/RAG, all branches and tags through v1.0.5. Unused comparison collections `policies_c512_o10_hy_s2` and `_s2f60` deleted from Qdrant (`_s2f80` kept for the `hybrid_k8_headings` experiment config).
 
 ## Known risks / notes
 - Pinned library versions (fastembed 0.5.1, qdrant-client 1.12.2, ragas 0.2.10, …) need checking at first build.
