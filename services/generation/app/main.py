@@ -37,6 +37,8 @@ TIMEOUT = float(os.getenv("LLM_TIMEOUT_S", "30"))
 RETRIES = int(os.getenv("LLM_MAX_RETRIES", "3"))
 PRICE_IN = float(os.getenv("LLM_PRICE_INPUT_PER_M", "0.05"))
 PRICE_OUT = float(os.getenv("LLM_PRICE_OUTPUT_PER_M", "0.08"))
+# Provider-cached prompt tokens are billed at a discount (OpenAI: gpt-6-luna $0.01 vs $0.10). Unset = no discount.
+PRICE_CACHED = float(os.getenv("LLM_PRICE_CACHED_INPUT_PER_M") or PRICE_IN)
 _temp = os.getenv("LLM_TEMPERATURE", "0.0").strip()
 TEMPERATURE = float(_temp) if _temp else None  # empty = not sent (OpenAI reasoning models accept only the default)
 MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", "600"))  # reasoning models count hidden reasoning tokens here too
@@ -137,17 +139,19 @@ async def generate(req: GenerateRequest) -> GenerateResponse:
     answer = normalize_citations((data.get("choices") or [{}])[0].get("message", {}).get("content", "") or "")
     usage = data.get("usage") or {}
     pt, ct = int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0))
-    cost = pt / 1e6 * PRICE_IN + ct / 1e6 * PRICE_OUT
+    cached = min(pt, int((usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0))  # part of pt
+    cost = (pt - cached) / 1e6 * PRICE_IN + cached / 1e6 * PRICE_CACHED + ct / 1e6 * PRICE_OUT
     LLM_TOKENS.labels("prompt", model).inc(pt)
+    LLM_TOKENS.labels("prompt_cached", model).inc(cached)
     LLM_TOKENS.labels("completion", model).inc(ct)
     LLM_COST.labels(model).inc(cost)
     abstained = is_abstention(answer)
-    log.info("generated", extra={"model": model, "prompt_tokens": pt, "completion_tokens": ct,
-                                 "cost_usd": round(cost, 6), "abstained": abstained,
+    log.info("generated", extra={"model": model, "prompt_tokens": pt, "cached_tokens": cached,
+                                 "completion_tokens": ct, "cost_usd": round(cost, 6), "abstained": abstained,
                                  "latency_ms": round(latency * 1000, 1), "attempts": attempts})
     return GenerateResponse(
         answer=answer.strip(), abstained=abstained, cited=cited_indices(answer, len(req.contexts)),
-        model=model, provider=PROVIDER, usage={"prompt_tokens": pt, "completion_tokens": ct},
+        model=model, provider=PROVIDER, usage={"prompt_tokens": pt, "cached_tokens": cached, "completion_tokens": ct},
         cost_usd=cost, latency_ms=round(latency * 1000, 1), attempts=attempts, replica=socket.gethostname(),
     )
 
