@@ -83,7 +83,9 @@ class Ingestor:
 
     # ------------------------------------------------------------ main entry
     def ingest_bytes(self, data: bytes, filename: str, chunk_size: int | None = None,
-                     overlap: float | None = None) -> IngestResult:
+                     overlap: float | None = None, force: bool = False) -> IngestResult:
+        """force: re-index even when the document is already indexed at the current versions (used by the
+        ingestion-under-traffic fault test; chunks are overwritten in place, so the document stays searchable)."""
         cs = chunk_size or self.s.chunk_size
         ov = self.s.chunk_overlap if overlap is None else overlap
         collection = self.s.collection_name(cs, ov) if (chunk_size or overlap is not None) else self.s.collection_name()
@@ -96,7 +98,7 @@ class Ingestor:
             if len(data) > MAX_FILE_MB * 1e6:
                 raise InvalidDocumentError(f"file larger than {MAX_FILE_MB} MB")
             indexed_version = self.pool.doc_versions(collection, doc_id)
-            if indexed_version is not None and indexed_version >= (EXTRACTION_VERSION, CHUNKING_VERSION):
+            if not force and indexed_version is not None and indexed_version >= (EXTRACTION_VERSION, CHUNKING_VERSION):
                 res.status = "duplicate"
                 INGEST_DOCS.labels("duplicate").inc()
                 log.info("duplicate document skipped", extra={"file": filename, "doc_id": doc_id[:12], "collection": collection})
