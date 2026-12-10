@@ -170,7 +170,9 @@ services:
     image: nginx:1.27-alpine
     restart: unless-stopped
     ports: ["${GATEWAY_PORT:-8081}:8080"]   # host port configurable; 8080 inside the network
-    volumes: [./gateway/nginx.conf:/etc/nginx/nginx.conf:ro]
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./frontend:/usr/share/nginx/html/ui:ro          # chatbot UI at http://localhost:8081/
     depends_on:
       query-api: { condition: service_healthy }
       ingestion-api: { condition: service_healthy }
