@@ -1,0 +1,2 @@
+config,collection,top_k,rerank,hybrid,n,errors,abstention_accuracy,unanswerable_abstain,irrelevant_abstain,false_abstention_rate,avg_latency_s,p95_latency_s,avg_prompt_tokens,total_cost_usd,ragas_strictness,judge_calls,judge_prompt_tokens,judge_cached_tokens,judge_completion_tokens,judge_cost_usd,faithfulness,answer_relevancy,context_precision,context_recall,answer_correctness
+hybrid_k8_headings,policies_c512_o10_hy_s2f80,8,False,True,10,0,1.0,1,1,0.0,4.264,8.869,4180.5,0.004992,3,136,243490,2560,46330,0.1708,0.938,0.764,0.622,0.756,0.681

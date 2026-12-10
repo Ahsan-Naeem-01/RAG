@@ -7,6 +7,7 @@ tokenizer so "512 tokens" means 512 model tokens; falls back to a word-based est
 from __future__ import annotations
 
 import logging
+import os
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -19,9 +20,10 @@ log = logging.getLogger(__name__)
 # Bump when chunk boundaries or labels change; stored in each chunk so ingestion re-indexes older chunks.
 #   1: pack lines up to chunk_size, label = section of the first line.
 #   2: also start a new chunk at a heading once the current one is MIN_FILL full (no overlap across that break);
-#      label = every section the chunk touches. Numbered/titled benefit headings are detected (parsing.is_heading).
+#      label = every section the chunk touches. MIN_FILL 0.80 (0.35 and 0.60 made more, smaller chunks and lower
+#      recall at top-8 in the offline benchmark). Numbered/titled benefit headings are detected (parsing.is_heading).
 CHUNKING_VERSION = 2
-MIN_FILL = 0.35  # fraction of chunk_size a chunk must reach before a heading may close it
+MIN_FILL = float(os.getenv("CHUNK_MIN_FILL", "0.80"))  # fraction of chunk_size a chunk must reach before a heading may close it
 MAX_LABEL = 120
 
 POLICY_LABELS = {

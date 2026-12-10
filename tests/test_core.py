@@ -287,7 +287,10 @@ def test_numbered_and_titled_headings():
         assert not is_heading(s), s
 
 
-def test_chunk_breaks_at_heading_and_labels_sections():
+def test_chunk_breaks_at_heading_and_labels_sections(monkeypatch):
+    import ragcommon.chunking as chunking
+
+    monkeypatch.setattr(chunking, "MIN_FILL", 0.35)
     body = "\n".join(f"the insured shall notify the company of claim {i}." for i in range(12))  # 12 x 9 words
     pages = [Page(1, f"1) Medical expenses\n{body}\n2) Loss of credit card\n{body}", False)]
     chunks = chunk_pages(pages, 300, 0.1, words)
