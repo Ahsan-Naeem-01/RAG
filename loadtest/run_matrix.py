@@ -5,6 +5,7 @@ and appends one row per run to loadtest/results/<mode>_matrix.csv.
 
   python loadtest/run_matrix.py --mode mock                  # infrastructure test (simulated LLM)
   python loadtest/run_matrix.py --mode real --users 1,10 --duration 60   # real end-to-end (rate limited!)
+  python loadtest/run_matrix.py --mode real --replicas 2 --think 10,15 --tag think10-15 --out loadtest/results/real_think10-15_matrix.csv
 """
 from __future__ import annotations
 
@@ -75,8 +76,9 @@ class StatsSampler(threading.Thread):
         return agg
 
 
-def run_locust(users: int, duration: int, prefix: str) -> dict:
+def run_locust(users: int, duration: int, prefix: str, think: tuple[float, float]) -> dict:
     sh(["docker", "run", "--rm", "--network", "rag-net", "-v", f"{ROOT}:/mnt/repo", "-w", "/mnt/repo/loadtest",
+        "-e", f"THINK_MIN={think[0]}", "-e", f"THINK_MAX={think[1]}",
         "locustio/locust:2.32.5", "-f", "locustfile.py", "--headless", "-u", str(users), "-r", str(max(1, users // 5)),
         "-t", f"{duration}s", "--host", "http://gateway:8080", "--csv", f"results/raw/{prefix}", "--only-summary"],
        check=False)
@@ -94,6 +96,8 @@ def main() -> None:
     ap.add_argument("--users", default="1,10,25,50,100")
     ap.add_argument("--duration", type=int, default=60)
     ap.add_argument("--out", default="", help="results CSV (default: results/<mode>_matrix.csv)")
+    ap.add_argument("--think", default="0.5,1.5", help="min,max seconds a user waits between questions")
+    ap.add_argument("--tag", default="", help="suffix for raw result file names, e.g. think10-15")
     args = ap.parse_args()
     (RES / "raw").mkdir(parents=True, exist_ok=True)
     out = Path(args.out) if args.out else RES / f"{args.mode}_matrix.csv"
@@ -119,10 +123,10 @@ def run_matrix(args, out: Path, new: bool) -> None:
         for rep in map(int, args.replicas.split(",")):
             scale(rep, args.mode)
             for users in map(int, args.users.split(",")):
-                prefix = f"{args.mode}_r{rep}_u{users}"
+                prefix = f"{args.mode}{'_' + args.tag if args.tag else ''}_r{rep}_u{users}"
                 sampler = StatsSampler()
                 sampler.start()
-                row = run_locust(users, args.duration, prefix)
+                row = run_locust(users, args.duration, prefix, tuple(map(float, args.think.split(","))))
                 agg = sampler.stop()
                 cpu = {k: round(sum(v["cpu"]) / len(v["cpu"]), 1) for k, v in agg.items()}
                 mem = {k: round(sum(v["mem"]) / len(v["mem"]), 0) for k, v in agg.items()}

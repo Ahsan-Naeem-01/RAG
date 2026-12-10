@@ -26,10 +26,12 @@ if os.path.exists(_qfile):
         QUESTIONS += [json.loads(line)["question"] for line in fh if line.strip()]
 
 USE_CACHE = os.getenv("USE_CACHE", "false").lower() == "true"
+THINK_MIN = float(os.getenv("THINK_MIN", "0.5"))  # seconds between a user's questions
+THINK_MAX = float(os.getenv("THINK_MAX", "1.5"))
 
 
 class RagUser(HttpUser):
-    wait_time = between(0.5, 1.5)
+    wait_time = between(THINK_MIN, THINK_MAX)
 
     @task
     def ask(self):
