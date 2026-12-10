@@ -137,6 +137,21 @@ Latency stays flat as load grows, because the LLM call dominates (embedding was 
 ### 7.3 External LLM rate limits
 Read from OpenAI response headers on 2026-12-07 for this account: `gpt-6-luna` and `gpt-4.1-mini` each allow **5,000 requests and 2,000,000 tokens per minute**. At about 2,700 tokens per query, the token limit caps real traffic at about 740 queries per minute (about 12/s), so the real-LLM test stopped at 25 users; 50–100 real users would get HTTP 429. Earlier, on Groq's free tier, the limit was about 8,000 tokens per minute, fewer than three queries a minute.
 
+### 7.4 Realistic users (real LLM, 10–15 s think time)
+Same setup as 7.2 (2 replicas, 60 s per level, cache off), but each user waits 10–15 s between questions, like a person reading the answer. 724 requests, **0 errors**, 4 LLM retries, cost $0.24. Results: `loadtest/results/real_think10-15_matrix.csv`.
+
+| Scenario | Users | Requests | req/s | p50 | p95 | p99 |
+|---|---|---|---|---|---|---|
+| Baseline | 1 | 4 | 0.08 | 2.6 s | 3.0 s | 3.0 s |
+| Light | 10 | 41 | 0.72 | 1.9 s | 4.1 s | 5.4 s |
+| Moderate | 25 | 103 | 1.75 | 2.2 s | 4.0 s | 5.4 s |
+| High | 50 | 206 | 3.51 | 2.1 s | 4.1 s | 5.5 s |
+| Peak | 100 | 370 | 6.37 | 2.6 s | **9.3 s** | 11.0 s |
+
+- Up to 50 users, latency is flat (p95 about 4 s).
+- At 100 users p95 rises to 9.3 s. The slowdown is in the OpenAI call itself: generation's own LLM latency went from p95 4.1 s at 50 users to 8.8 s at 100. Our services were nearly idle (embedding below 20% CPU) and query-api never rejected a request. At about 6.4 req/s the test used roughly 1.1M of the 2M tokens per minute, so this was not the rate limit; OpenAI simply responds more slowly at that volume. Latency was worst in the first 20 s, when all 100 users started within 5 s and asked at once.
+- Baseline has only 4 requests, so its percentiles are not reliable.
+
 ## 8. Reliability and fault tolerance
 `faults/run_faults.py`; results in `faults/results/faults_20261207-054517.json`. Scenarios that don't need a real LLM use the mock. The script restores the stack afterwards even if a scenario fails.
 
