@@ -113,7 +113,9 @@ def ragas_score(rows: list[dict]) -> tuple[pd.DataFrame, dict]:
         {"user_input": r["question"], "response": r["answer"], "retrieved_contexts": r["contexts"] or [""],
          "reference": r["reference"]} for r in rows
     ])
-    metrics = [Faithfulness(), ResponseRelevancy(strictness=1),  # strictness=1: Groq does not support n>1
+    # Ragas default strictness=3 (3 regenerated questions, cosine averaged). Groq rejected n>1, so the first grid used 1;
+    # set RAGAS_STRICTNESS=1 to reproduce it. In Ragas 0.2.10 any noncommittal verdict among the 3 still zeroes the score.
+    metrics = [Faithfulness(), ResponseRelevancy(strictness=int(os.getenv("RAGAS_STRICTNESS", "3"))),
                LLMContextPrecisionWithReference(), LLMContextRecall(), AnswerCorrectness()]
     res = evaluate(ds, metrics=metrics, llm=llm, embeddings=emb, raise_exceptions=False, show_progress=True,
                    callbacks=[usage],
@@ -143,6 +145,7 @@ def summarize(name: str, cfg: dict, rows: list[dict], scores: pd.DataFrame | Non
         "p95_latency_s": round(sorted(lat)[int(0.95 * (len(lat) - 1))], 3) if lat else None,
         "avg_prompt_tokens": round(statistics.mean([r.get("prompt_tokens", 0) for r in rows]), 1),
         "total_cost_usd": round(sum(r.get("cost_usd", 0) for r in rows), 6),
+        "ragas_strictness": int(os.getenv("RAGAS_STRICTNESS", "3")),
         **(judge or {}),
     }
     if scores is not None:

@@ -20,7 +20,7 @@ from ragcommon.config import get_settings
 from ragcommon.http import ServiceError, post_json
 from ragcommon.logging_setup import request_id_var, setup_logging
 from ragcommon.metrics import ABSTENTIONS, CACHE, POLICY_ROUTING, REQUEST_LATENCY, REQUESTS, instrument_app
-from ragcommon.prompting import ABSTAIN_MESSAGE, should_abstain_on_retrieval
+from ragcommon.prompting import ABSTAIN_MESSAGE, context_with_source, should_abstain_on_retrieval
 from ragcommon.routing import detect_policy_type
 
 S = get_settings()
@@ -44,7 +44,7 @@ class QueryRequest(BaseModel):
     collection: str | None = Field(default=None, description="Override collection (experiments)")
     rerank: bool | None = None
     use_cache: bool = True
-    include_contexts: bool = Field(default=False, description="Return retrieved chunk texts (used by evaluation)")
+    include_contexts: bool = Field(default=False, description="Return retrieved excerpts with their source header, as the LLM saw them (used by evaluation)")
     policy_filter: bool | None = Field(default=None, description="Override POLICY_FILTER (experiments)")
 
 
@@ -144,7 +144,8 @@ async def _answer(req: QueryRequest) -> QueryResponse:
                  page_end=c["page_end"], section=c["section"], score=round(c["score"], 4), doc_id=c["doc_id"])
         for i, c in enumerate(chunks)
     ]
-    contexts = [c["text"] for c in chunks] if req.include_contexts else None
+    # evaluation judges against the excerpts as the LLM saw them (policy/file/page/section header included)
+    contexts = [context_with_source(c) for c in chunks] if req.include_contexts else None
 
     abstain, reason = should_abstain_on_retrieval([c["score"] for c in chunks], S.abstain_threshold)
     if abstain:

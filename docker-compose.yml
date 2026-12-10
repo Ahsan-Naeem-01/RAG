@@ -128,6 +128,8 @@ services:
       SERVICE_NAME: generation
       LLM_PROVIDER: ${LLM_PROVIDER:-openai}
       LLM_MODEL: ${LLM_MODEL:-gpt-6-luna}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-1500}
+      PROMPT_VERSION: ${PROMPT_VERSION:-2}
       MOCK_LLM_URL: http://mock-llm:8000/v1
     restart: unless-stopped
     deploy:

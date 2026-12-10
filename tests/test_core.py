@@ -113,6 +113,17 @@ def test_llm_abstention_detection_and_citations():
     assert cited_indices("Covered [2] and [1][2], not [9].", 3) == [1, 0]
 
 
+def test_prompt_v2_rules_and_versions():
+    from ragcommon.prompting import PROMPTS, SYSTEM_PROMPT_V2, context_with_source
+
+    assert PROMPTS["1"] != PROMPTS["2"] and ABSTAIN_TOKEN in SYSTEM_PROMPT_V2
+    assert "max ~200 words" not in SYSTEM_PROMPT_V2  # list questions need complete answers
+    msgs = build_messages("q", [{"text": "t", "file": "f.pdf", "page_start": 1}], system_prompt=PROMPTS["1"])
+    assert msgs[0]["content"] == PROMPTS["1"]
+    c = {"text": " Flood is covered. ", "policy_label": "Motor", "file": "m.pdf", "page_start": 1, "section": "SECTION I"}
+    assert context_with_source(c) == "(Motor, m.pdf p.1, SECTION I)\nFlood is covered."
+
+
 def test_prompt_contains_numbered_context():
     msgs = build_messages("Is theft covered?", [{"text": "Theft is covered.", "policy_type": "home", "file": "h.pdf", "page_start": 2}])
     assert msgs[0]["role"] == "system" and ABSTAIN_TOKEN in msgs[0]["content"]
