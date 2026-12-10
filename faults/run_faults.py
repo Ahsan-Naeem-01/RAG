@@ -45,17 +45,25 @@ def query(q: str = Q, **kw) -> tuple[int, dict]:
 
 
 class Traffic(threading.Thread):
-    """Background query stream; records (t, status) to compute availability during a fault."""
+    """Background query stream; records (t, status) to compute availability during a fault.
 
-    def __init__(self, rate_s: float = 0.2):
+    `questions` rotate; `self.detail` keeps (t, status, latency_s, abstained, cited files) per request."""
+
+    def __init__(self, rate_s: float = 0.2, questions: list[str] | None = None):
         super().__init__(daemon=True)
-        self.rate, self.log, self._stop = rate_s, [], threading.Event()
+        self.rate, self.log, self.detail, self._stop = rate_s, [], [], threading.Event()
+        self.questions = questions or [Q]
 
     def run(self):
+        i = 0
         while not self._stop.is_set():
             t = time.time()
-            status, _ = query()
+            q = self.questions[i % len(self.questions)]
+            status, body = query(q)
             self.log.append((t, status))
+            self.detail.append((t, status, time.time() - t, body.get("abstained"), q,
+                                sorted({c["file"] for c in body.get("citations") or []})))
+            i += 1
             time.sleep(self.rate)
 
     def stop(self) -> dict:
@@ -105,6 +113,59 @@ def qdrant_node_fails() -> dict:
     res["expected"] = "retrieval continues (replication_factor=2 keeps every shard on >=1 live node)"
     res["passed"] = res["availability"] >= 0.9
     return res
+
+
+# question -> the file its answer must cite (both documents are re-indexed during the test)
+INGEST_QS = {Q: "Motor-Insurance-Policy-Wording.pdf",
+             "What is the limit for loss of passport under the international travel policy?":
+                 "Policy-Wording-ScheduleEx.-Countries.pdf"}
+
+
+def _window(detail: list, t0: float, t1: float, expected: dict) -> dict:
+    rows = [d for d in detail if t0 <= d[0] < t1]
+    lat = sorted(d[2] for d in rows if d[1] == 200)
+    ok = [d for d in rows if d[1] == 200]
+    return {"requests": len(rows), "ok": len(ok), "availability": round(len(ok) / max(1, len(rows)), 3),
+            "abstained": sum(1 for d in ok if d[3]),
+            "wrong_or_missing_source": sum(1 for d in ok if not d[3] and expected[d[4]] not in d[5]),
+            "p50_s": round(lat[len(lat) // 2], 3) if lat else None,
+            "p95_s": round(lat[int(0.95 * (len(lat) - 1))], 3) if lat else None}
+
+
+def ingestion_under_traffic() -> dict:
+    """Section 5.1: online availability during ingestion. Queries run before, during and after a forced re-index
+    of all five documents in the live collection (the documents being queried are among those rewritten)."""
+    set_mock(True, failure_rate=0.0, latency_ms=300)  # infra behaviour only, no API quota used
+    tr = Traffic(rate_s=0.2, questions=list(INGEST_QS))
+    tr.start()
+    time.sleep(20)
+    t_start = time.time()
+    out = sh("docker", "compose", "--profile", "tools", "run", "--rm", "ingestion-cli", "--force")
+    t_end = time.time()
+    time.sleep(20)
+    tr.stop()
+    set_mock(False)
+    jobs = []  # one JSON log line per document ("msg": "ingest result"); the CLI's own JSON dump follows them
+    for line in out.splitlines():
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(rec, dict) and rec.get("msg") == "ingest result":
+            jobs.append(rec)
+    statuses = [j.get("status") for j in jobs]
+    first = min((d[0] for d in tr.detail), default=t_start)
+    windows = {"before": _window(tr.detail, first, t_start, INGEST_QS),
+               "during": _window(tr.detail, t_start, t_end, INGEST_QS),
+               "after": _window(tr.detail, t_end, time.time() + 1, INGEST_QS)}
+    during = windows["during"]
+    return {"ingestion_s": round(t_end - t_start, 1), "documents": len(jobs), "ingest_statuses": statuses,
+            "chunks": sum(j.get("chunks", 0) for j in jobs), "windows": windows,
+            "availability": during["availability"],
+            "expected": "queries keep succeeding with the right source while all documents are re-indexed",
+            "passed": len(jobs) == 5 and all(s == "reindexed" for s in statuses) and during["requests"] > 0
+                      and during["availability"] >= 0.99 and during["abstained"] == 0
+                      and during["wrong_or_missing_source"] == 0}
 
 
 def llm_unavailable() -> dict:
@@ -202,6 +263,7 @@ def restore() -> None:
 SCENARIOS = {
     "embedding": embedding_replica_fails, "qdrant": qdrant_node_fails, "llm": llm_unavailable,
     "invalid": invalid_document, "duplicate": duplicate_document, "load": high_load, "abstain": no_relevant_context,
+    "ingest": ingestion_under_traffic,
 }
 
 
@@ -226,7 +288,8 @@ def main() -> None:
     (RES / f"faults_{stamp}.json").write_text(json.dumps(results, indent=2))
     md = ["| Scenario | Expected | Passed | Key numbers |", "|---|---|---|---|"]
     for k, v in results.items():
-        nums = {x: v[x] for x in ("availability", "status", "status_codes", "elapsed_s", "first", "second") if x in v}
+        nums = {x: v[x] for x in ("availability", "status", "status_codes", "elapsed_s", "first", "second",
+                                  "ingestion_s") if x in v}
         md.append(f"| {k} | {v.get('expected', '')} | {'PASS' if v.get('passed') else 'FAIL'} | {nums} |")
     (RES / "faults_latest.md").write_text("\n".join(md))
     print("\n".join(md))

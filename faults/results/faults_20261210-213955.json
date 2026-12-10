@@ -1,0 +1,137 @@
+{
+  "embedding": {
+    "requests": 56,
+    "ok": 56,
+    "availability": 1.0,
+    "statuses": {
+      "200": 56
+    },
+    "expected": "requests routed to the surviving replica (availability ~1.0)",
+    "passed": true
+  },
+  "qdrant": {
+    "requests": 28,
+    "ok": 28,
+    "availability": 1.0,
+    "statuses": {
+      "200": 28
+    },
+    "expected": "retrieval continues (replication_factor=2 keeps every shard on >=1 live node)",
+    "passed": true
+  },
+  "llm": {
+    "status": 502,
+    "detail": "generation unavailable; please retry later",
+    "elapsed_s": 5.81,
+    "retry_log_lines": 4,
+    "expected": "bounded retries (LLM_MAX_RETRIES) then graceful 503 with message, no hang",
+    "passed": true
+  },
+  "invalid": {
+    "jobs": {
+      "invalid.pdf": {
+        "status": "failed",
+        "error": "not a PDF (missing %PDF header)",
+        "chunks": 0,
+        "seconds": 0.01,
+        "worker": "be6102d3e861"
+      },
+      "corrupt.pdf": {
+        "status": "failed",
+        "error": "cannot open PDF: Failed to open stream",
+        "chunks": 0,
+        "seconds": 0.01,
+        "worker": "7386f714d792"
+      }
+    },
+    "workers_running": 2,
+    "expected": "job status=failed with error logged; workers keep running",
+    "passed": true
+  },
+  "duplicate": {
+    "first": "duplicate",
+    "second": "duplicate",
+    "expected": "second upload (same bytes) -> duplicate, nothing re-indexed",
+    "passed": true
+  },
+  "load": {
+    "requests": 400,
+    "status_codes": {
+      "200": 400
+    },
+    "elapsed_s": 18.3,
+    "healthy_after": true,
+    "expected": "all served or rejected fast with 429/503 (backpressure); no crash, healthy afterwards",
+    "passed": true
+  },
+  "abstain": {
+    "answers": {
+      "Does travel insurance cover damage to a spacecraft?": {
+        "status": 200,
+        "abstained": true,
+        "reason": "llm_insufficient_context"
+      },
+      "What is the price of Bitcoin today?": {
+        "status": 200,
+        "abstained": true,
+        "reason": "low_score"
+      },
+      "Who won the cricket world cup in 2011?": {
+        "status": 200,
+        "abstained": true,
+        "reason": "low_score"
+      },
+      "What is the premium for a life insurance policy for a 30 year old?": {
+        "status": 200,
+        "abstained": true,
+        "reason": "llm_insufficient_context"
+      }
+    },
+    "expected": "abstain instead of answering",
+    "passed": true
+  },
+  "ingest": {
+    "ingestion_s": 45.9,
+    "documents": 5,
+    "ingest_statuses": [
+      "reindexed",
+      "reindexed",
+      "reindexed",
+      "reindexed",
+      "reindexed"
+    ],
+    "chunks": 66,
+    "windows": {
+      "before": {
+        "requests": 25,
+        "ok": 25,
+        "availability": 1.0,
+        "abstained": 0,
+        "wrong_or_missing_source": 0,
+        "p50_s": 0.587,
+        "p95_s": 0.923
+      },
+      "during": {
+        "requests": 58,
+        "ok": 58,
+        "availability": 1.0,
+        "abstained": 0,
+        "wrong_or_missing_source": 0,
+        "p50_s": 0.632,
+        "p95_s": 0.86
+      },
+      "after": {
+        "requests": 27,
+        "ok": 27,
+        "availability": 1.0,
+        "abstained": 0,
+        "wrong_or_missing_source": 0,
+        "p50_s": 0.531,
+        "p95_s": 0.733
+      }
+    },
+    "availability": 1.0,
+    "expected": "queries keep succeeding with the right source while all documents are re-indexed",
+    "passed": true
+  }
+}
