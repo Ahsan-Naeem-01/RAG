@@ -2,6 +2,8 @@
 
 All external traffic goes through the gateway at `http://localhost:8081` (host port `GATEWAY_PORT`, default 8081; `gateway:8080` inside the Docker network). Every response carries an `X-Request-ID` header; send your own to correlate client logs with Loki.
 
+The gateway also serves the chatbot UI (`frontend/`) at `/ui/` (`/` redirects there). It is a static page that calls `POST /query`, `POST /ingest/upload` and `GET /ingest/jobs/{id}` on the same origin, so it needs no CORS and no extra service.
+
 ## POST /query
 Ask a question.
 
