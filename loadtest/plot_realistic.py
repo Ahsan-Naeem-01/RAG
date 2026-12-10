@@ -66,7 +66,7 @@ for ax in (ax1, ax2):
     ax.legend(frameon=False, loc="upper left")
 
 total, fails = int(df["requests"].sum()), int(df["failures"].sum())
-fig.suptitle(f"Realistic-user load test: real LLM (gpt-6-luna), 2 replicas, 10–15 s think time, 60 s per level",
+fig.suptitle("Realistic-user load test: real LLM (gpt-6-luna), 2 replicas, 10–15 s think time, 60 s per level",
              x=0.01, ha="left", fontsize=13, color=TEXT)
 fig.text(0.01, 0.005, f"{total} requests, {fails} errors. Baseline (1 user) has only {int(df['requests'].iloc[0])} "
          "requests, so its percentiles are not reliable. The rise at 100 users is OpenAI response time "
