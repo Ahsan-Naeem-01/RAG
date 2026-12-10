@@ -92,6 +92,7 @@ def build_judge():
 
 JUDGE_PRICE_IN = float(os.getenv("JUDGE_PRICE_INPUT_PER_M", "0.40"))   # gpt-4.1-mini, USD per 1M tokens
 JUDGE_PRICE_OUT = float(os.getenv("JUDGE_PRICE_OUTPUT_PER_M", "1.60"))
+JUDGE_PRICE_CACHED = float(os.getenv("JUDGE_PRICE_CACHED_INPUT_PER_M") or JUDGE_PRICE_IN)  # gpt-4.1-mini: $0.10
 
 
 def ragas_score(rows: list[dict]) -> tuple[pd.DataFrame, dict]:
@@ -117,9 +118,11 @@ def ragas_score(rows: list[dict]) -> tuple[pd.DataFrame, dict]:
     res = evaluate(ds, metrics=metrics, llm=llm, embeddings=emb, raise_exceptions=False, show_progress=True,
                    callbacks=[usage],
                    run_config=RunConfig(max_workers=int(os.getenv("JUDGE_WORKERS", "4")), max_retries=8, max_wait=60, timeout=180))
+    cached = min(usage.prompt_tokens, getattr(usage, "prompt_tokens_cached", 0) or 0)  # part of prompt_tokens
     judge = {"judge_calls": usage.successful_requests, "judge_prompt_tokens": usage.prompt_tokens,
-             "judge_completion_tokens": usage.completion_tokens,
-             "judge_cost_usd": round(usage.prompt_tokens / 1e6 * JUDGE_PRICE_IN + usage.completion_tokens / 1e6 * JUDGE_PRICE_OUT, 4)}
+             "judge_cached_tokens": cached, "judge_completion_tokens": usage.completion_tokens,
+             "judge_cost_usd": round((usage.prompt_tokens - cached) / 1e6 * JUDGE_PRICE_IN + cached / 1e6 * JUDGE_PRICE_CACHED
+                                     + usage.completion_tokens / 1e6 * JUDGE_PRICE_OUT, 4)}
     df = res.to_pandas()
     return df.rename(columns={"answer_relevancy": "answer_relevancy", "llm_context_precision_with_reference": "context_precision"}), judge
 

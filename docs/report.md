@@ -124,7 +124,7 @@ Locust (`loadtest/run_matrix.py`), 60 s per cell, think time 0.5–1.5 s per use
 - Total memory: about 3.1 GiB (1 replica), 3.6 GiB (2) and 4.6 GiB (4).
 
 ### 7.2 Real LLM end-to-end (gpt-6-luna, 2 replicas)
-839 requests, **0 errors**, cost about $0.25. Graphs: `loadtest/results/real_scaling.png`.
+839 requests, **0 errors**, cost at most $0.25 (list price, see 7.5). Graphs: `loadtest/results/real_scaling.png`.
 
 | Users | req/s | p50 | p95 | p99 |
 |---|---|---|---|---|
@@ -138,7 +138,7 @@ Latency stays flat as load grows, because the LLM call dominates (embedding was 
 Read from OpenAI response headers on 2026-12-07 for this account: `gpt-6-luna` and `gpt-4.1-mini` each allow **5,000 requests and 2,000,000 tokens per minute**. At about 2,700 tokens per query, the token limit caps real traffic at about 740 queries per minute (about 12/s), so the real-LLM test stopped at 25 users; 50–100 real users would get HTTP 429. Earlier, on Groq's free tier, the limit was about 8,000 tokens per minute, fewer than three queries a minute.
 
 ### 7.4 Realistic users (real LLM, 10–15 s think time)
-Same setup as 7.2 (2 replicas, 60 s per level, cache off), but each user waits 10–15 s between questions, like a person reading the answer. 724 requests, **0 errors**, 4 LLM retries, cost $0.24. Results: `loadtest/results/real_think10-15_matrix.csv`.
+Same setup as 7.2 (2 replicas, 60 s per level, cache off), but each user waits 10–15 s between questions, like a person reading the answer. 724 requests, **0 errors**, 4 LLM retries, cost about $0.06 (list price $0.24, see 7.5). Results: `loadtest/results/real_think10-15_matrix.csv`; graph: `loadtest/results/real_think10-15_results.png` (`loadtest/plot_realistic.py`).
 
 | Scenario | Users | Requests | req/s | p50 | p95 | p99 |
 |---|---|---|---|---|---|---|
@@ -151,6 +151,9 @@ Same setup as 7.2 (2 replicas, 60 s per level, cache off), but each user waits 1
 - Up to 50 users, latency is flat (p95 about 4 s).
 - At 100 users p95 rises to 9.3 s. The slowdown is in the OpenAI call itself: generation's own LLM latency went from p95 4.1 s at 50 users to 8.8 s at 100. Our services were nearly idle (embedding below 20% CPU) and query-api never rejected a request. At about 6.4 req/s the test used roughly 1.1M of the 2M tokens per minute, so this was not the rate limit; OpenAI simply responds more slowly at that volume. Latency was worst in the first 20 s, when all 100 users started within 5 s and asked at once.
 - Baseline has only 4 requests, so its percentiles are not reliable.
+
+### 7.5 Cost accounting and prompt caching
+OpenAI caches long prompt prefixes automatically and bills cached input tokens at a discount: gpt-6-luna $0.01 instead of $0.10 per 1M, and the gpt-4.1-mini judge $0.10 instead of $0.40 (OpenAI API pricing page, 2026-12-10). Until 2026-12-10 the generation service priced every prompt token at the full rate, so the costs in 7.1–7.4 and the eval tables are **upper bounds**. The load tests repeat the same ~66 questions, and retrieval is deterministic, so almost every prompt is identical to an earlier one: the 7.4 run's 2.08M prompt tokens cost $0.21 at list price but only about $0.02 if cached, and the OpenAI dashboard showed about $0.06 for the whole run. The service now reads `prompt_tokens_details.cached_tokens` from each response and prices those tokens at `LLM_PRICE_CACHED_INPUT_PER_M` (judge: `JUDGE_PRICE_CACHED_INPUT_PER_M`); cached tokens are also logged and exported as `rag_llm_tokens_total{type="prompt_cached"}`. A repeated question now records about $0.00015 instead of $0.00041. Real users repeat themselves less than the test does, so for capacity planning the list price remains the safe estimate.
 
 ## 8. Reliability and fault tolerance
 `faults/run_faults.py`; results in `faults/results/faults_20261207-054517.json`. Scenarios that don't need a real LLM use the mock. The script restores the stack afterwards even if a scenario fails.
