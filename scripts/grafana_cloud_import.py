@@ -31,8 +31,11 @@ def pick(sources: list[dict], kind: str) -> dict:
     cands = [d for d in sources if d["type"] == kind]
     if not cands:
         sys.exit(f"no {kind} datasource in the stack")
-    # prefer the stack's own (grafanacloud-*) datasource over usage/billing ones
-    cands.sort(key=lambda d: (not d["uid"].startswith("grafanacloud-"), "usage" in d["name"].lower()))
+    # the stack's own data lives in grafanacloud-prom / grafanacloud-logs; skip usage, billing
+    # and alert-state-history datasources that share the type
+    preferred = {"prometheus": "grafanacloud-prom", "loki": "grafanacloud-logs"}[kind]
+    skip = ("usage", "alert-state", "billing", "ml-metrics")
+    cands.sort(key=lambda d: (d["uid"] != preferred, any(w in d["name"].lower() for w in skip)))
     return cands[0]
 
 

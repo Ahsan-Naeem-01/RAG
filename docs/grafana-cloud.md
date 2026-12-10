@@ -33,6 +33,6 @@ Alloy's own status page: `docker compose exec alloy wget -qO- localhost:12345/-/
 
 ## Public link
 
-In the stack's Grafana open **Insurance RAG — Overview → Share → Share externally**, choose
+In the stack's Grafana open **Insurance RAG - Overview → Share → Share externally**, choose
 "Anyone with the link", enable the time picker, and copy the link. That URL is what gets submitted.
 Before a demo or grading window, send some traffic so the default range (last 24 h) has data.
